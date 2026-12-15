@@ -22,3 +22,4 @@ A short entry is added after each evening sync. Entries before 15 December 2026 
 **15 December 2026**
 - Done: sprint log started.
 - Next: Agile Risk Board; acceptance criteria for the first stories; Sprint 1 Planning on 16 December.
+- Impediment resolved: Edgars replied and agreed to the roles. He is the Product Owner for Sprint 1.
