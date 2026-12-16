@@ -37,7 +37,8 @@ Roles: Edgars Product Owner, Dimitar Scrum Master, Claude Developer / Tester.
 - Acceptance criteria added to issues #5 to #8.
   
 **16 December 2026: daily sync**
-- Done: US-01 developed with TDD. Red: 7 unit tests and 3 BDD scenarios failed before the code existed. Green: all 9 unit tests and 3 BDD scenarios pass, CI green. Behave BDD step added to the CI pipeline.
-- Done: exploratory testing of US-01 in the browser. Finding BUG-01: usernames can mix alphabets that look identical (homoglyph risk). Raised with the Product Owner for prioritisation.
-- Next: Product Owner review of US-01; start US-02.
+- Done: US-01 developed with TDD. Red: 7 unit tests and 3 BDD scenarios failed before the code existed. Green: all 9 unit tests and 3 BDD scenarios pass, CI green. BDD step added to the CI pipeline.
+- Done: US-01 reviewed and accepted by the Product Owner against all four acceptance criteria (3 points Done).
+- Done: exploratory testing found BUG-01 (usernames can mix alphabets that look identical). The Product Owner set it to high priority, to be fixed before the pilot, and wrote its acceptance criteria. Added to the Risk Board as R10.
+- Next: decide whether BUG-01 joins Sprint 1; start US-02.
 - Blockers: none.
