@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Log in | FoodBridge{% endblock %}
+{% block content %}
+  <h1>Log in</h1>
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {{ form.as_div }}
+    <button type="submit" class="button">Log in</button>
+  </form>
+  <p>New to FoodBridge? <a href="{% url 'accounts:register_donor' %}">Register as a food donor</a></p>
+{% endblock %}

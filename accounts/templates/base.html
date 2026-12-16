@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}FoodBridge{% endblock %}</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 0; color: #1f2933; background: #f7f9f7; }
+    header { background: #2f6f3e; color: #fff; padding: 12px 24px; display: flex; justify-content: space-between; align-items: center; }
+    header a, header button { color: #fff; }
+    header button { background: none; border: 1px solid #fff; padding: 4px 10px; cursor: pointer; }
+    main { max-width: 720px; margin: 24px auto; padding: 0 16px; }
+    label { display: block; font-weight: bold; margin-top: 12px; }
+    input, select { width: 100%; padding: 8px; margin-top: 4px; box-sizing: border-box; }
+    .errorlist { color: #b42318; padding-left: 18px; }
+    .button { background: #2f6f3e; color: #fff; border: none; padding: 10px 18px; margin-top: 16px; cursor: pointer; }
+    .helptext { font-size: 0.85em; color: #52606d; }
+  </style>
+</head>
+<body>
+  <header>
+    <strong>FoodBridge</strong>
+    <nav>
+      {% if user.is_authenticated %}
+        {{ user.organisation_name|default:user.username }}
+        <form method="post" action="{% url 'accounts:logout' %}" style="display:inline">
+          {% csrf_token %}
+          <button type="submit">Log out</button>
+        </form>
+      {% else %}
+        <a href="{% url 'accounts:login' %}">Log in</a>
+      {% endif %}
+    </nav>
+  </header>
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>
