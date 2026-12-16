@@ -42,3 +42,4 @@ Roles: Edgars Product Owner, Dimitar Scrum Master, Claude Developer / Tester.
 - Done: exploratory testing found BUG-01 (usernames can mix alphabets that look identical). The Product Owner set it to high priority, to be fixed before the pilot, and wrote its acceptance criteria. Added to the Risk Board as R10.
 - Next: decide whether BUG-01 joins Sprint 1; start US-02.
 - Blockers: none.
+- Scope change: the Product Owner added BUG-01 (1 point) to Sprint 1, because a security defect should be fixed where it was found, before charity registration (US-02) reuses the same rule. Sprint 1 forecast is now 17 points. The Development Team confirmed it is achievable. The Sprint Goal is unchanged.
