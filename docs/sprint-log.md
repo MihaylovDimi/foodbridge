@@ -23,3 +23,15 @@ A short entry is added after each evening sync. Entries before 15 December 2026 
 - Done: sprint log started.
 - Next: Agile Risk Board; acceptance criteria for the first stories; Sprint 1 Planning on 16 December.
 - Impediment resolved: Edgars replied and agreed to the roles. He is the Product Owner for Sprint 1.
+
+## Sprint 1 (16 to 21 December 2026)
+
+Roles: Edgars Product Owner, Dimitar Scrum Master, Claude Developer / Tester.
+
+**16 December 2026: Sprint Planning**
+- Sprint Goal: "A donor and a charity can register and log in, a donor can create a listing, and a charity can see the available listings."
+- Sprint Backlog: US-01 (3), US-02 (3), US-03 (5), US-04 (5). Total 16 points, a forecast because the team has no velocity yet.
+- Planning Poker: the estimates differed on US-02 (PO 3, Claude 2) and US-04 (PO 3, Claude 5). After discussion the team agreed 3 and 5.
+- Product Owner decisions SD-04 to SD-10: unique email, role-based access, postcode and address, quantity with unit, six fixed categories, and "available" meaning status Available with a future deadline.
+- Product Owner condition: US-05 and US-06 at the top of Sprint 2, because duplicate reservations are the stakeholder's main concern.
+- Acceptance criteria added to issues #5 to #8.
