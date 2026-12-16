@@ -35,3 +35,9 @@ Roles: Edgars Product Owner, Dimitar Scrum Master, Claude Developer / Tester.
 - Product Owner decisions SD-04 to SD-10: unique email, role-based access, postcode and address, quantity with unit, six fixed categories, and "available" meaning status Available with a future deadline.
 - Product Owner condition: US-05 and US-06 at the top of Sprint 2, because duplicate reservations are the stakeholder's main concern.
 - Acceptance criteria added to issues #5 to #8.
+  
+**16 December 2026: daily sync**
+- Done: US-01 developed with TDD. Red: 7 unit tests and 3 BDD scenarios failed before the code existed. Green: all 9 unit tests and 3 BDD scenarios pass, CI green. Behave BDD step added to the CI pipeline.
+- Done: exploratory testing of US-01 in the browser. Finding BUG-01: usernames can mix alphabets that look identical (homoglyph risk). Raised with the Product Owner for prioritisation.
+- Next: Product Owner review of US-01; start US-02.
+- Blockers: none.
