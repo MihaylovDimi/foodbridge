@@ -7,5 +7,8 @@
     {{ form.as_div }}
     <button type="submit" class="button">Log in</button>
   </form>
-  <p>New to FoodBridge? <a href="{% url 'accounts:register_donor' %}">Register as a food donor</a></p>
+  <p>New to FoodBridge?
+    <a href="{% url 'accounts:register_donor' %}">Register as a food donor</a>
+    or <a href="{% url 'accounts:register_charity' %}">register as a charity</a>.
+  </p>
 {% endblock %}
