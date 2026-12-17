@@ -190,6 +190,11 @@ class CharityRegistrationTests(TestCase):
         self.client.post(self.url, details)
         self.assertFalse(User.objects.exists())
 
+    def test_ac2_invalid_email_is_rejected(self):
+        details = {**VALID_CHARITY, "email": "not-an-email"}
+        self.client.post(self.url, details)
+        self.assertFalse(User.objects.exists())
+
     def test_ac2_email_already_registered_is_rejected(self):
         User.objects.create_user(
             username="donor",
