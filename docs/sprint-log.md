@@ -43,3 +43,12 @@ Roles: Edgars Product Owner, Dimitar Scrum Master, Claude Developer / Tester.
 - Next: decide whether BUG-01 joins Sprint 1; start US-02.
 - Blockers: none.
 - Scope change: the Product Owner added BUG-01 (1 point) to Sprint 1, because a security defect should be fixed where it was found, before charity registration (US-02) reuses the same rule. Sprint 1 forecast is now 17 points. The Development Team confirmed it is achievable. The Sprint Goal is unchanged.
+
+**17 December 2026: daily sync**
+- Done: BUG-01 fixed with TDD. Red: 3 failures and 2 errors (a username with a Cyrillic letter was still accepted). Green: usernames now accept only Latin letters, numbers and @/./+/-/_; 15 unit tests and 7 BDD scenarios pass. New command check_usernames found two development accounts that both looked like "NewTest"; they were deleted. BUG-01 is in review with the Product Owner.
+- Done: US-02 built with TDD, reusing the US-01 registration. Red: 5 errors; the AC4 scenario already passed because the US-01 role protection covered the donor pages. Green: 20 unit tests and 10 BDD scenarios pass, CI green.
+- Done: US-02 accepted by the Product Owner. After his review an explicit invalid-email test for charities was added (21 unit tests).
+- Done: exploratory boundary test found BUG-02 (the browser silently cuts usernames longer than 150 characters). The Product Owner set it to low priority (Could) and kept it out of Sprint 1.
+- Sprint 1 progress: 6 of 17 points Done (US-01, US-02); BUG-01 in review.
+- Next: US-03 (create a food listing).
+- Blockers: none.
