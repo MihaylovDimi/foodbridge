@@ -1,6 +1,9 @@
 """Unit tests for FoodBridge user accounts."""
 
+from io import StringIO
+
 from django.contrib.auth import get_user_model
+from django.core.management import call_command
 from django.test import TestCase
 from django.urls import reverse
 
@@ -106,3 +109,56 @@ class RoleAccessTests(TestCase):
         login_url = reverse("accounts:login")
         donor_url = reverse("accounts:donor_area")
         self.assertRedirects(response, f"{login_url}?next={donor_url}")
+
+
+class LatinUsernameTests(TestCase):
+    """BUG-01: usernames may only use Latin letters, numbers and @/./+/-/_."""
+
+    def register(self, username):
+        details = {**VALID_DONOR, "username": username}
+        return self.client.post(reverse("accounts:register_donor"), details)
+
+    def test_ac1_username_with_a_cyrillic_letter_is_rejected(self):
+        # "N\u0435wTest" looks like "NewTest" but uses a Cyrillic "е".
+        self.register("N\u0435wTest")
+        self.assertFalse(User.objects.exists())
+
+    def test_ac1_fully_cyrillic_username_is_rejected(self):
+        self.register("\u041f\u0435\u0442\u044a\u0440")  # "Петър"
+        self.assertFalse(User.objects.exists())
+
+    def test_ac2_latin_username_with_allowed_symbols_is_accepted(self):
+        self.register("green.grocer_1")
+        exists = User.objects.filter(username="green.grocer_1").exists()
+        self.assertTrue(exists)
+
+    def test_ac4_invalid_username_shows_a_clear_message(self):
+        response = self.register("N\u0435wTest")
+        self.assertContains(response, "Use only Latin letters")
+
+
+class CheckUsernamesCommandTests(TestCase):
+    """BUG-01 AC3: existing accounts can be checked for unsafe usernames."""
+
+    def run_command(self):
+        output = StringIO()
+        call_command("check_usernames", stdout=output)
+        return output.getvalue()
+
+    def test_reports_when_all_usernames_are_latin(self):
+        User.objects.create_user(
+            username="greengrocer",
+            email="a@a.test",
+            password="x",
+            role="DONOR",
+        )
+        self.assertIn("All usernames follow", self.run_command())
+
+    def test_lists_a_username_created_before_the_rule(self):
+        # bulk_create skips validation, like an account made before BUG-01.
+        User.objects.bulk_create(
+            [User(username="N\u0435wTest", email="b@b.test", role="DONOR")]
+        )
+        output = self.run_command()
+        self.assertIn("1 username(s) break the Latin-only rule", output)
+        self.assertIn("N\u0435wTest", output)
