@@ -162,3 +162,67 @@ class CheckUsernamesCommandTests(TestCase):
         output = self.run_command()
         self.assertIn("1 username(s) break the Latin-only rule", output)
         self.assertIn("N\u0435wTest", output)
+
+
+VALID_CHARITY = {
+    "username": "foodbank",
+    "email": "team@foodbank.test",
+    "organisation_name": "Cambridge Food Bank",
+    "password1": "Surplus-food-2026",
+    "password2": "Surplus-food-2026",
+}
+
+
+class CharityRegistrationTests(TestCase):
+    """US-02: register and log in as a charity."""
+
+    def setUp(self):
+        self.url = reverse("accounts:register_charity")
+
+    def test_ac1_valid_details_create_a_charity_and_log_them_in(self):
+        response = self.client.post(self.url, VALID_CHARITY)
+        user = User.objects.get(username="foodbank")
+        self.assertEqual(user.role, "CHARITY")
+        self.assertRedirects(response, reverse("accounts:charity_area"))
+
+    def test_ac2_empty_required_field_is_rejected(self):
+        details = {**VALID_CHARITY, "email": ""}
+        self.client.post(self.url, details)
+        self.assertFalse(User.objects.exists())
+
+    def test_ac2_email_already_registered_is_rejected(self):
+        User.objects.create_user(
+            username="donor",
+            email="team@foodbank.test",
+            password="x-Strong-pass-1",
+            role="DONOR",
+        )
+        response = self.client.post(self.url, VALID_CHARITY)
+        self.assertContains(response, "already exists")
+        self.assertEqual(User.objects.count(), 1)
+
+    def test_ac3_existing_charity_can_log_in(self):
+        User.objects.create_user(
+            username="foodbank",
+            email="team@foodbank.test",
+            password="Surplus-food-2026",
+            role="CHARITY",
+        )
+        response = self.client.post(
+            reverse("accounts:login"),
+            {"username": "foodbank", "password": "Surplus-food-2026"},
+            follow=True,
+        )
+        self.assertRedirects(response, reverse("accounts:charity_area"))
+        self.assertContains(response, "Charity area")
+
+    def test_ac4_charity_is_refused_on_a_donor_page(self):
+        charity = User.objects.create_user(
+            username="foodbank",
+            email="team@foodbank.test",
+            password="x-Strong-pass-1",
+            role="CHARITY",
+        )
+        self.client.force_login(charity)
+        response = self.client.get(reverse("accounts:donor_area"))
+        self.assertEqual(response.status_code, 403)
