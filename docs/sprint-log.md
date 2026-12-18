@@ -54,3 +54,11 @@ Roles: Edgars Product Owner, Dimitar Scrum Master, Claude Developer / Tester.
 - Blockers: none.
 
 - **18 Dec, Edgars (PO): Accepted BUG-01 and moved to Done. Confirmed US-01 and US-02 accepted, BUG-02 kept in backlog as Could.
+
+**18 December 2026: daily sync**
+- Done: US-03 built with TDD. Red: the Listing model did not exist, so the listing tests could not load. Green: the first FoodBridge model (category, quantity and unit, UK postcode and address, future collection deadline, status Available), the donor's "Offer surplus food" page and a "Your listings" table. 31 unit tests and 13 BDD scenarios pass, CI green.
+- Done: US-04 built with TDD. Red: 6 errors. Green: the charity's "Available food" page shows only Available listings with a future deadline (SD-10) and filters by category and by part of a postcode or address; it shows a message when nothing matches. The "available" rule is written once in the model, so US-05 and US-06 will reuse it. 37 unit tests and 16 BDD scenarios pass, CI green.
+- Done: both stories tested in the browser and sent to the Product Owner with screenshots for each acceptance criterion.
+- Question to the Product Owner: should the collection deadline have a maximum, for example 7 days?
+- Sprint 1 progress: all four stories and BUG-01 are built. 6 of 17 points accepted (US-01, US-02); US-03, US-04 and BUG-01 are in review. If they are accepted, the Sprint 1 work is finished three days early, so the Product Owner has been asked how to use the remaining days.
+- Blockers: none.
