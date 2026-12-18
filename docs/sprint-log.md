@@ -52,3 +52,5 @@ Roles: Edgars Product Owner, Dimitar Scrum Master, Claude Developer / Tester.
 - Sprint 1 progress: 6 of 17 points Done (US-01, US-02); BUG-01 in review.
 - Next: US-03 (create a food listing).
 - Blockers: none.
+
+- **18 Dec, Edgars (PO): Accepted BUG-01 and moved to Done. Confirmed US-01 and US-02 accepted, BUG-02 kept in backlog as Could.
