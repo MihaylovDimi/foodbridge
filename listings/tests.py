@@ -1,1 +1,108 @@
-"""Unit tests for listings (added in Sprint 1)."""
+"""Unit tests for food listings."""
+
+from datetime import timedelta
+from decimal import Decimal
+
+from django.contrib.auth import get_user_model
+from django.test import TestCase
+from django.urls import reverse
+from django.utils import timezone
+
+from .models import Listing
+
+User = get_user_model()
+
+
+def deadline_in(hours):
+    """A deadline in the datetime-local format the browser sends."""
+    moment = timezone.localtime() + timedelta(hours=hours)
+    return moment.strftime("%Y-%m-%dT%H:%M")
+
+
+def valid_listing(**changes):
+    details = {
+        "category": "BAKERY",
+        "description": "20 loaves of bread",
+        "quantity": "20",
+        "unit": "ITEMS",
+        "postcode": "cb1 2ab",
+        "address": "12 Mill Road, Cambridge",
+        "collection_deadline": deadline_in(hours=24),
+    }
+    details.update(changes)
+    return details
+
+
+class CreateListingTests(TestCase):
+    """US-03: a donor creates a food listing."""
+
+    def setUp(self):
+        self.url = reverse("listings:create")
+        self.donor = User.objects.create_user(
+            username="greengrocer",
+            email="shop@greengrocer.test",
+            password="x-Strong-pass-1",
+            role="DONOR",
+        )
+        self.client.force_login(self.donor)
+
+    def test_ac1_valid_listing_is_saved_as_available(self):
+        response = self.client.post(self.url, valid_listing())
+        listing = Listing.objects.get()
+        self.assertEqual(listing.donor, self.donor)
+        self.assertEqual(listing.status, Listing.Status.AVAILABLE)
+        self.assertEqual(listing.quantity, Decimal("20"))
+        self.assertEqual(listing.postcode, "CB1 2AB")
+        self.assertRedirects(response, reverse("accounts:donor_area"))
+
+    def test_ac1_new_listing_appears_in_the_donor_area(self):
+        self.client.post(self.url, valid_listing())
+        response = self.client.get(reverse("accounts:donor_area"))
+        self.assertContains(response, "20 loaves of bread")
+
+    def test_ac2_missing_address_is_rejected(self):
+        self.client.post(self.url, valid_listing(address=""))
+        self.assertFalse(Listing.objects.exists())
+
+    def test_ac2_missing_deadline_is_rejected(self):
+        self.client.post(self.url, valid_listing(collection_deadline=""))
+        self.assertFalse(Listing.objects.exists())
+
+    def test_ac3_deadline_in_the_past_is_rejected(self):
+        details = valid_listing(collection_deadline=deadline_in(hours=-1))
+        response = self.client.post(self.url, details)
+        self.assertContains(response, "must be in the future")
+        self.assertFalse(Listing.objects.exists())
+
+    def test_category_outside_the_fixed_list_is_rejected(self):
+        self.client.post(self.url, valid_listing(category="TOYS"))
+        self.assertFalse(Listing.objects.exists())
+
+    def test_quantity_of_zero_is_rejected(self):
+        self.client.post(self.url, valid_listing(quantity="0"))
+        self.assertFalse(Listing.objects.exists())
+
+    def test_invalid_postcode_is_rejected(self):
+        response = self.client.post(self.url, valid_listing(postcode="12345"))
+        self.assertContains(response, "valid UK postcode")
+        self.assertFalse(Listing.objects.exists())
+
+
+class ListingAccessTests(TestCase):
+    """Decision SD-06: only donors can create listings."""
+
+    def test_charity_is_refused(self):
+        charity = User.objects.create_user(
+            username="foodbank",
+            email="team@foodbank.test",
+            password="x-Strong-pass-1",
+            role="CHARITY",
+        )
+        self.client.force_login(charity)
+        response = self.client.get(reverse("listings:create"))
+        self.assertEqual(response.status_code, 403)
+
+    def test_visitor_who_is_not_logged_in_is_sent_to_login(self):
+        response = self.client.get(reverse("listings:create"))
+        self.assertEqual(response.status_code, 302)
+        self.assertIn(reverse("accounts:login"), response.url)
