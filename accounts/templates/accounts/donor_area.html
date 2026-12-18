@@ -2,5 +2,22 @@
 {% block title %}Donor area | FoodBridge{% endblock %}
 {% block content %}
   <h1>Donor area</h1>
-  <p>Welcome, {{ user.organisation_name }}. From here you will be able to list surplus food.</p>
+  <p>Welcome, {{ user.organisation_name }}.</p>
+  <p><a class="button" href="{% url 'listings:create' %}">Offer surplus food</a></p>
+  <h2>Your listings</h2>
+  {% if user.listings.all %}
+    <table>
+      <tr><th>Food</th><th>Postcode</th><th>Collect by</th><th>Status</th></tr>
+      {% for listing in user.listings.all %}
+        <tr>
+          <td>{{ listing.get_category_display }}: {{ listing.quantity|floatformat:"-2" }} {{ listing.get_unit_display }}{% if listing.description %} ({{ listing.description }}){% endif %}</td>
+          <td>{{ listing.postcode }}</td>
+          <td>{{ listing.collection_deadline|date:"j M Y, H:i" }}</td>
+          <td>{{ listing.get_status_display }}</td>
+        </tr>
+      {% endfor %}
+    </table>
+  {% else %}
+    <p>You have no listings yet.</p>
+  {% endif %}
 {% endblock %}

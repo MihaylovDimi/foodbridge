@@ -1,0 +1,11 @@
+"""URLs for food listings."""
+
+from django.urls import path
+
+from . import views
+
+app_name = "listings"
+
+urlpatterns = [
+    path("new/", views.create_listing, name="create"),
+]

@@ -1,1 +1,68 @@
-"""Models for food listings and reservations (added in Sprint 1)."""
+"""Models for food listings."""
+
+from django.conf import settings
+from django.core.validators import MinValueValidator, RegexValidator
+from django.db import models
+
+# A simple check of the UK postcode shape, for example "CB1 2AB".
+UK_POSTCODE_VALIDATOR = RegexValidator(
+    regex=r"^[A-Z]{1,2}[0-9][A-Z0-9]? ?[0-9][A-Z]{2}$",
+    message="Enter a valid UK postcode, for example CB1 2AB.",
+)
+
+
+class Listing(models.Model):
+    """Surplus food that a donor offers for collection."""
+
+    class Category(models.TextChoices):
+        # Decision SD-09: a fixed list of six categories.
+        BAKERY = "BAKERY", "Bakery"
+        FRUIT_VEG = "FRUIT_VEG", "Fruit and vegetables"
+        DAIRY = "DAIRY", "Dairy"
+        MEAT_FISH = "MEAT_FISH", "Meat and fish"
+        READY_MEALS = "READY_MEALS", "Ready meals"
+        OTHER = "OTHER", "Other"
+
+    class Unit(models.TextChoices):
+        # Decision SD-08: a quantity always has a unit.
+        KG = "KG", "kg"
+        ITEMS = "ITEMS", "items"
+        PORTIONS = "PORTIONS", "portions"
+
+    class Status(models.TextChoices):
+        AVAILABLE = "AVAILABLE", "Available"
+        RESERVED = "RESERVED", "Reserved"
+        COLLECTED = "COLLECTED", "Collected"
+
+    donor = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="listings",
+    )
+    category = models.CharField(max_length=20, choices=Category.choices)
+    description = models.CharField(max_length=200, blank=True)
+    quantity = models.DecimalField(
+        max_digits=7,
+        decimal_places=2,
+        validators=[MinValueValidator(0.01)],
+    )
+    unit = models.CharField(max_length=10, choices=Unit.choices)
+    # Decision SD-07: postcode and address.
+    postcode = models.CharField(
+        max_length=8, validators=[UK_POSTCODE_VALIDATOR]
+    )
+    address = models.CharField(max_length=255)
+    collection_deadline = models.DateTimeField()
+    status = models.CharField(
+        max_length=10, choices=Status.choices, default=Status.AVAILABLE
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["collection_deadline"]
+
+    def __str__(self):
+        return (
+            f"{self.get_category_display()}: {self.quantity:g} "
+            f"{self.get_unit_display()} ({self.postcode})"
+        )
