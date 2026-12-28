@@ -106,3 +106,77 @@ class ListingAccessTests(TestCase):
         response = self.client.get(reverse("listings:create"))
         self.assertEqual(response.status_code, 302)
         self.assertIn(reverse("accounts:login"), response.url)
+
+
+def make_listing(donor, hours=24, **changes):
+    """Create a listing directly, without the form checks."""
+    details = {
+        "donor": donor,
+        "category": Listing.Category.BAKERY,
+        "quantity": Decimal("20"),
+        "unit": Listing.Unit.ITEMS,
+        "postcode": "CB1 2AB",
+        "address": "12 Mill Road, Cambridge",
+        "collection_deadline": timezone.now() + timedelta(hours=hours),
+    }
+    details.update(changes)
+    return Listing.objects.create(**details)
+
+
+class AvailableListingsTests(TestCase):
+    """US-04: a charity searches and filters available donations."""
+
+    def setUp(self):
+        self.url = reverse("listings:available")
+        self.donor = User.objects.create_user(
+            username="greengrocer",
+            email="shop@greengrocer.test",
+            password="x-Strong-pass-1",
+            role="DONOR",
+        )
+        charity = User.objects.create_user(
+            username="foodbank",
+            email="team@foodbank.test",
+            password="x-Strong-pass-1",
+            role="CHARITY",
+        )
+        self.client.force_login(charity)
+
+    def shown(self, response):
+        return list(response.context["listings"])
+
+    def test_ac1_shows_only_available_listings_with_a_future_deadline(self):
+        available = make_listing(self.donor)
+        make_listing(self.donor, status=Listing.Status.RESERVED)
+        make_listing(self.donor, status=Listing.Status.COLLECTED)
+        make_listing(self.donor, hours=-2)  # expired
+        response = self.client.get(self.url)
+        self.assertEqual(self.shown(response), [available])
+
+    def test_ac2_filters_by_category(self):
+        bread = make_listing(self.donor)
+        make_listing(self.donor, category=Listing.Category.DAIRY)
+        response = self.client.get(self.url, {"category": "BAKERY"})
+        self.assertEqual(self.shown(response), [bread])
+
+    def test_ac2_filters_by_part_of_the_postcode(self):
+        make_listing(self.donor, postcode="CB1 2AB")
+        north = make_listing(self.donor, postcode="CB4 1XY")
+        response = self.client.get(self.url, {"location": "cb4"})
+        self.assertEqual(self.shown(response), [north])
+
+    def test_ac2_filters_by_part_of_the_address(self):
+        mill_road = make_listing(self.donor, address="12 Mill Road")
+        make_listing(self.donor, address="3 Hills Road")
+        response = self.client.get(self.url, {"location": "mill"})
+        self.assertEqual(self.shown(response), [mill_road])
+
+    def test_ac3_no_match_shows_a_message(self):
+        make_listing(self.donor)
+        response = self.client.get(self.url, {"category": "DAIRY"})
+        self.assertContains(response, "No matching donations were found.")
+
+    def test_donor_is_refused(self):
+        self.client.force_login(self.donor)
+        response = self.client.get(self.url)
+        self.assertEqual(response.status_code, 403)

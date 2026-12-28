@@ -2,7 +2,8 @@
 
 from datetime import timedelta
 
-from behave import then, when
+from behave import given, then, when
+from django.contrib.auth import get_user_model
 from django.urls import reverse
 from django.utils import timezone
 
@@ -53,3 +54,65 @@ def step_listing_saved(context, status):
 @then("no listing is saved")
 def step_no_listing(context):
     assert not listing_model().objects.exists(), "A listing was saved"
+
+
+@given("these listings exist:")
+def step_listings_exist(context):
+    Listing = listing_model()
+    donor = get_user_model().objects.create_user(
+        username="shopdonor", email="shop@donor.test",
+        password="Surplus-food-2026", role="DONOR",
+        organisation_name="Test Shop",
+    )
+    labels = {label: value for value, label in Listing.Category.choices}
+    statuses = {label: value for value, label in Listing.Status.choices}
+    for row in context.table:
+        Listing.objects.create(
+            donor=donor,
+            category=labels[row["category"]],
+            quantity=10,
+            unit=Listing.Unit.ITEMS,
+            postcode=row["postcode"],
+            address="1 Test Street, Cambridge",
+            status=statuses[row["status"]],
+            collection_deadline=(
+                timezone.now() + timedelta(hours=int(row["hours"]))
+            ),
+        )
+
+
+@when("I open the available donations page")
+def step_open_available(context):
+    context.response = context.client.get(reverse("listings:available"))
+
+
+@when('I filter the available donations by the category "{label}"')
+def step_filter_category(context, label):
+    Listing = listing_model()
+    value = next(v for v, text in Listing.Category.choices if text == label)
+    context.response = context.client.get(
+        reverse("listings:available"), {"category": value}
+    )
+
+
+@when('I filter the available donations by the location "{location}"')
+def step_filter_location(context, location):
+    context.response = context.client.get(
+        reverse("listings:available"), {"location": location}
+    )
+
+
+@then("I see {count:d} listings")
+def step_count_listings(context, count):
+    shown = context.response.content.decode().count('<tr class="listing">')
+    assert shown == count, f"Expected {count}, saw {shown}"
+
+
+@then('I see the listing at "{postcode}"')
+def step_see_listing(context, postcode):
+    assert postcode in context.response.content.decode()
+
+
+@then('I do not see the listing at "{postcode}"')
+def step_not_see_listing(context, postcode):
+    assert postcode not in context.response.content.decode()
