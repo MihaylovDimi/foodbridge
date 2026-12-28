@@ -3,12 +3,22 @@
 from django.conf import settings
 from django.core.validators import MinValueValidator, RegexValidator
 from django.db import models
+from django.utils import timezone
 
 # A simple check of the UK postcode shape, for example "CB1 2AB".
 UK_POSTCODE_VALIDATOR = RegexValidator(
     regex=r"^[A-Z]{1,2}[0-9][A-Z0-9]? ?[0-9][A-Z]{2}$",
     message="Enter a valid UK postcode, for example CB1 2AB.",
 )
+
+
+class ListingQuerySet(models.QuerySet):
+    def available(self):
+        """Decision SD-10: status Available and the deadline not passed."""
+        return self.filter(
+            status=Listing.Status.AVAILABLE,
+            collection_deadline__gt=timezone.now(),
+        )
 
 
 class Listing(models.Model):
@@ -57,6 +67,8 @@ class Listing(models.Model):
         max_length=10, choices=Status.choices, default=Status.AVAILABLE
     )
     created_at = models.DateTimeField(auto_now_add=True)
+
+    objects = ListingQuerySet.as_manager()
 
     class Meta:
         ordering = ["collection_deadline"]

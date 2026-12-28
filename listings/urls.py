@@ -8,4 +8,5 @@ app_name = "listings"
 
 urlpatterns = [
     path("new/", views.create_listing, name="create"),
+    path("available/", views.available_listings, name="available"),
 ]

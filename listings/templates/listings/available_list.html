@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Available food | FoodBridge{% endblock %}
+{% block content %}
+  <h1>Available food</h1>
+  <form method="get">
+    {{ form.as_div }}
+    <button type="submit" class="button">Search</button>
+    <a href="{% url 'listings:available' %}">Clear filters</a>
+  </form>
+  {% if listings %}
+    <table>
+      <tr><th>Food</th><th>Location</th><th>Collect by</th><th>Donor</th></tr>
+      {% for listing in listings %}
+        <tr class="listing">
+          <td>{{ listing.get_category_display }}: {{ listing.quantity|floatformat:"-2" }} {{ listing.get_unit_display }}{% if listing.description %} ({{ listing.description }}){% endif %}</td>
+          <td>{{ listing.address }}, {{ listing.postcode }}</td>
+          <td>{{ listing.collection_deadline|date:"j M Y, H:i" }}</td>
+          <td>{{ listing.donor.organisation_name }}</td>
+        </tr>
+      {% endfor %}
+    </table>
+  {% else %}
+    <p role="status">No matching donations were found.</p>
+  {% endif %}
+{% endblock %}

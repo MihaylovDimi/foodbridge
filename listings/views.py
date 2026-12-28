@@ -1,12 +1,14 @@
 """Views for food listings."""
 
 from django.contrib import messages
+from django.db.models import Q
 from django.shortcuts import redirect, render
 
 from accounts.decorators import role_required
 from accounts.models import User
 
-from .forms import ListingForm
+from .forms import ListingFilterForm, ListingForm
+from .models import Listing
 
 
 @role_required(User.Role.DONOR)
@@ -20,3 +22,25 @@ def create_listing(request):
         messages.success(request, f"Listing created: {listing}")
         return redirect("accounts:donor_area")
     return render(request, "listings/listing_form.html", {"form": form})
+
+
+@role_required(User.Role.CHARITY)
+def available_listings(request):
+    """US-04: a charity searches and filters the available listings."""
+    listings = Listing.objects.available().select_related("donor")
+    form = ListingFilterForm(request.GET or None)
+    if form.is_valid():
+        category = form.cleaned_data["category"]
+        location = form.cleaned_data["location"].strip()
+        if category:
+            listings = listings.filter(category=category)
+        if location:
+            listings = listings.filter(
+                Q(postcode__icontains=location)
+                | Q(address__icontains=location)
+            )
+    return render(
+        request,
+        "listings/available_list.html",
+        {"form": form, "listings": listings},
+    )

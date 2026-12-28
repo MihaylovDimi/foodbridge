@@ -43,3 +43,18 @@ class ListingForm(forms.ModelForm):
                 "The collection deadline must be in the future."
             )
         return deadline
+
+
+class ListingFilterForm(forms.Form):
+    """US-04: the filters a charity can use on the available listings."""
+
+    category = forms.ChoiceField(
+        choices=[("", "Any category")] + Listing.Category.choices,
+        required=False,
+    )
+    location = forms.CharField(
+        max_length=100,
+        required=False,
+        help_text="Part of a postcode or address, for example CB1 or "
+        "Mill Road.",
+    )
