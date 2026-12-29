@@ -150,3 +150,24 @@ def step_other_charity_reserved(context, postcode):
 def step_not_reserved_by_me(context, postcode):
     listing = listing_at(postcode)
     assert listing.reserved_by.username != "charity", "Reserved by me"
+
+
+@given('I have reserved the listing at "{postcode}"')
+def step_i_have_reserved(context, postcode):
+    me = get_user_model().objects.get(username="charity")
+    listing_at(postcode).reserve(me)
+
+
+@when('I cancel my reservation of the listing at "{postcode}"')
+def step_cancel(context, postcode):
+    listing = listing_at(postcode)
+    context.response = context.client.post(
+        reverse("listings:cancel", args=[listing.pk]), follow=True
+    )
+
+
+@then('the listing at "{postcode}" is available again')
+def step_available_again(context, postcode):
+    listing = listing_at(postcode)
+    assert listing.get_status_display() == "Available", listing.status
+    assert listing.reserved_by is None, listing.reserved_by

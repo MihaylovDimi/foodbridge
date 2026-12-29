@@ -283,3 +283,64 @@ class ReservationConflictTests(TestCase):
         self.assertFalse(seen_by_second.reserve(self.second))
         self.listing.refresh_from_db()
         self.assertEqual(self.listing.reserved_by, self.first)
+
+
+class CancelReservationTests(TestCase):
+    """US-07: a charity cancels its own reservation."""
+
+    def setUp(self):
+        self.donor = User.objects.create_user(
+            username="greengrocer",
+            email="shop@greengrocer.test",
+            password="x-Strong-pass-1",
+            role="DONOR",
+        )
+        self.charity = User.objects.create_user(
+            username="foodbank",
+            email="team@foodbank.test",
+            password="x-Strong-pass-1",
+            role="CHARITY",
+        )
+        self.listing = make_listing(self.donor)
+        self.listing.reserve(self.charity)
+        self.client.force_login(self.charity)
+
+    def cancel(self, listing):
+        url = reverse("listings:cancel", args=[listing.pk])
+        return self.client.post(url)
+
+    def test_ac1_cancelling_makes_the_listing_available_again(self):
+        response = self.cancel(self.listing)
+        self.listing.refresh_from_db()
+        self.assertEqual(self.listing.status, Listing.Status.AVAILABLE)
+        self.assertIsNone(self.listing.reserved_by)
+        self.assertIsNone(self.listing.reserved_at)
+        self.assertRedirects(response, reverse("accounts:charity_area"))
+        available = self.client.get(reverse("listings:available"))
+        self.assertEqual(list(available.context["listings"]), [self.listing])
+
+    def test_ac2_cancelled_listing_past_its_deadline_is_not_available(self):
+        Listing.objects.filter(pk=self.listing.pk).update(
+            collection_deadline=timezone.now() - timedelta(hours=1)
+        )
+        self.cancel(self.listing)
+        available = self.client.get(reverse("listings:available"))
+        self.assertEqual(list(available.context["listings"]), [])
+
+    def test_ac3_charity_cannot_cancel_another_charitys_reservation(self):
+        other = User.objects.create_user(
+            username="shelter",
+            email="team@shelter.test",
+            password="x-Strong-pass-1",
+            role="CHARITY",
+        )
+        self.client.force_login(other)
+        response = self.cancel(self.listing)
+        self.assertEqual(response.status_code, 404)
+        self.listing.refresh_from_db()
+        self.assertEqual(self.listing.reserved_by, self.charity)
+
+    def test_charity_page_has_a_cancel_button(self):
+        response = self.client.get(reverse("accounts:charity_area"))
+        url = reverse("listings:cancel", args=[self.listing.pk])
+        self.assertContains(response, url)
