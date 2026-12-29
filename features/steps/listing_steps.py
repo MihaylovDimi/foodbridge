@@ -214,3 +214,11 @@ def step_listing_status(context, postcode, status):
 @then('I see "{text}"')
 def step_see_text(context, text):
     assert text in context.response.content.decode(), f"{text} not shown"
+
+
+@when('I withdraw my listing at "{postcode}"')
+def step_withdraw(context, postcode):
+    listing = listing_at(postcode)
+    context.response = context.client.post(
+        reverse("listings:withdraw", args=[listing.pk]), follow=True
+    )

@@ -448,3 +448,61 @@ class ListingStatusTests(TestCase):
         self.client.force_login(self.charity)
         response = self.client.get(reverse("accounts:charity_area"))
         self.assertContains(response, "Mill Road Greengrocer")
+
+
+class EditAndWithdrawListingTests(TestCase):
+    """US-10: a donor corrects or withdraws an available listing."""
+
+    def setUp(self):
+        self.donor = User.objects.create_user(
+            username="greengrocer",
+            email="shop@greengrocer.test",
+            password="x-Strong-pass-1",
+            role="DONOR",
+        )
+        self.listing = make_listing(self.donor)
+        self.edit_url = reverse("listings:edit", args=[self.listing.pk])
+        self.withdraw_url = reverse(
+            "listings:withdraw", args=[self.listing.pk]
+        )
+        self.client.force_login(self.donor)
+
+    def test_ac1_donor_corrects_the_quantity(self):
+        details = valid_listing(quantity="12")
+        response = self.client.post(self.edit_url, details)
+        self.listing.refresh_from_db()
+        self.assertEqual(self.listing.quantity, Decimal("12"))
+        self.assertRedirects(response, reverse("accounts:donor_area"))
+
+    def test_ac2_edit_with_a_past_deadline_is_rejected(self):
+        details = valid_listing(collection_deadline=deadline_in(hours=-1))
+        response = self.client.post(self.edit_url, details)
+        self.assertContains(response, "must be in the future")
+
+    def test_ac3_withdrawn_listing_is_no_longer_available(self):
+        self.client.post(self.withdraw_url)
+        self.listing.refresh_from_db()
+        self.assertEqual(self.listing.status, Listing.Status.WITHDRAWN)
+        self.assertNotIn(self.listing, Listing.objects.available())
+
+    def test_ac4_donor_cannot_change_another_donors_listing(self):
+        other = User.objects.create_user(
+            username="bakery",
+            email="team@bakery.test",
+            password="x-Strong-pass-1",
+            role="DONOR",
+        )
+        self.client.force_login(other)
+        self.assertEqual(self.client.get(self.edit_url).status_code, 404)
+        self.assertEqual(self.client.post(self.withdraw_url).status_code, 404)
+
+    def test_ac5_reserved_listing_cannot_be_changed(self):
+        charity = User.objects.create_user(
+            username="foodbank",
+            email="team@foodbank.test",
+            password="x-Strong-pass-1",
+            role="CHARITY",
+        )
+        self.listing.reserve(charity)
+        self.assertEqual(self.client.get(self.edit_url).status_code, 404)
+        self.assertEqual(self.client.post(self.withdraw_url).status_code, 404)

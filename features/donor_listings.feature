@@ -15,4 +15,8 @@ Feature: Donors manage their listings
   Scenario: US-09 AC1 The donor sees who reserved a listing
     Given a charity has reserved my listing at "CB1 2AB"
     When I open the donor area
-    Then I see "Reserved by Cambridge Food Bank"    
+    Then I see "Reserved by Cambridge Food Bank"
+
+  Scenario: US-10 AC3 Withdraw a donation that is no longer available
+    When I withdraw my listing at "CB1 2AB"
+    Then the listing at "CB1 2AB" is "Withdrawn"        
