@@ -403,3 +403,48 @@ class ConfirmCollectionTests(TestCase):
         response = self.client.get(reverse("accounts:donor_area"))
         url = reverse("listings:confirm", args=[self.listing.pk])
         self.assertContains(response, url)
+
+
+class ListingStatusTests(TestCase):
+    """US-09: everyone sees the current status of a listing."""
+
+    def setUp(self):
+        self.donor = User.objects.create_user(
+            username="greengrocer",
+            email="shop@greengrocer.test",
+            password="x-Strong-pass-1",
+            role="DONOR",
+            organisation_name="Mill Road Greengrocer",
+        )
+        self.charity = User.objects.create_user(
+            username="foodbank",
+            email="team@foodbank.test",
+            password="x-Strong-pass-1",
+            role="CHARITY",
+            organisation_name="Cambridge Food Bank",
+        )
+
+    def test_ac1_donor_sees_which_charity_reserved_the_listing(self):
+        make_listing(self.donor).reserve(self.charity)
+        self.client.force_login(self.donor)
+        response = self.client.get(reverse("accounts:donor_area"))
+        self.assertContains(response, "Reserved by Cambridge Food Bank")
+
+    def test_ac2_available_listing_past_its_deadline_shows_expired(self):
+        listing = make_listing(self.donor, hours=-1)
+        self.assertEqual(listing.display_status, "Expired")
+        self.client.force_login(self.donor)
+        response = self.client.get(reverse("accounts:donor_area"))
+        self.assertContains(response, "Expired")
+
+    def test_ac2_other_statuses_show_their_own_name(self):
+        listing = make_listing(self.donor)
+        self.assertEqual(listing.display_status, "Available")
+        listing.reserve(self.charity)
+        self.assertEqual(listing.display_status, "Reserved")
+
+    def test_ac3_charity_sees_the_donor_of_its_reservation(self):
+        make_listing(self.donor).reserve(self.charity)
+        self.client.force_login(self.charity)
+        response = self.client.get(reverse("accounts:charity_area"))
+        self.assertContains(response, "Mill Road Greengrocer")

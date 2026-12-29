@@ -209,3 +209,8 @@ def step_confirm(context, postcode):
 def step_listing_status(context, postcode, status):
     listing = listing_at(postcode)
     assert listing.get_status_display() == status, listing.status
+
+
+@then('I see "{text}"')
+def step_see_text(context, text):
+    assert text in context.response.content.decode(), f"{text} not shown"

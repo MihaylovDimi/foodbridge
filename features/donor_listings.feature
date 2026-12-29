@@ -11,3 +11,8 @@ Feature: Donors manage their listings
     Given a charity has reserved my listing at "CB1 2AB"
     When I confirm that the listing at "CB1 2AB" was collected
     Then the listing at "CB1 2AB" is "Collected"
+
+  Scenario: US-09 AC1 The donor sees who reserved a listing
+    Given a charity has reserved my listing at "CB1 2AB"
+    When I open the donor area
+    Then I see "Reserved by Cambridge Food Bank"    
