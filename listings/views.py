@@ -71,4 +71,4 @@ def cancel_reservation(request, pk):
     )
     listing.cancel_reservation()
     messages.success(request, f"Reservation cancelled: {listing}")
-    return redirect("accounts:charity_area")    
+    return redirect("accounts:charity_area")
