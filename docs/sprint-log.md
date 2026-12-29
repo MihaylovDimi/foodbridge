@@ -97,3 +97,11 @@ Roles: Claude Product Owner, Edgars Scrum Master, Dimitar Developer / Tester (pa
 - Product Owner decision SD-12: the reservation must be protected in the database, not only by hiding a button. A listing is reserved with one database update that succeeds only while the listing is still available, so two charities can never both succeed.
 - Product Owner decision SD-13: if US-05 to US-07 are Done before the end of the sprint, the Product Owner will add US-08, US-09 and US-10 in that order.
 - Acceptance criteria added to issues #9, #10 and #11.
+
+**29 December 2026: daily sync**
+- Done: US-05 Reserve a listing with TDD. Red: 5 errors and 1 BDD error (the reserve page did not exist). Green: 42 unit tests and 17 BDD scenarios pass.
+- Done: US-06 Prevent duplicate and invalid reservations with TDD. Red: 3 failures and 1 failed BDD scenario; the code existed but let a second charity reserve a listing that was already reserved. Green: the reservation is now one database update that only succeeds while the listing is still available (SD-12). 45 unit tests and 18 BDD scenarios pass.
+- Done: US-07 Cancel a reservation with TDD. Red: 4 errors and 1 BDD error. Green: 49 unit tests and 19 BDD scenarios pass, CI green.
+- Done: exploratory testing session in the browser (Sprint 1 Retrospective action 4): a reservation, two charities reserving the same donation at the same time in two browser windows (the second was refused with "This donation is no longer available."), and a cancellation. No defects found.
+- Done: US-05, US-06 and US-07 accepted by the Product Owner. Sprint 2 progress: 10 of 10 points Done. Sprint Goal achieved.
+- Blockers: none.
