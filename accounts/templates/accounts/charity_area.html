@@ -7,13 +7,21 @@
   <h2>Your reservations</h2>
   {% if user.reservations.all %}
     <table>
-      <tr><th>Food</th><th>Location</th><th>Collect by</th><th>Status</th></tr>
+      <tr><th>Food</th><th>Location</th><th>Collect by</th><th>Status</th><th></th></tr>
       {% for listing in user.reservations.all %}
         <tr>
           <td>{{ listing.get_category_display }}: {{ listing.quantity|floatformat:"-2" }} {{ listing.get_unit_display }}{% if listing.description %} ({{ listing.description }}){% endif %}</td>
           <td>{{ listing.address }}, {{ listing.postcode }}</td>
           <td>{{ listing.collection_deadline|date:"j M Y, H:i" }}</td>
           <td>{{ listing.get_status_display }}</td>
+          <td>
+            {% if listing.status == "RESERVED" %}
+              <form method="post" action="{% url 'listings:cancel' listing.pk %}">
+                {% csrf_token %}
+                <button type="submit" class="button">Cancel reservation</button>
+              </form>
+            {% endif %}
+          </td>
         </tr>
       {% endfor %}
     </table>

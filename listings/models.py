@@ -97,6 +97,16 @@ class Listing(models.Model):
         self.refresh_from_db()
         return updated == 1
 
+    def cancel_reservation(self):
+        """US-07: the charity cancels; the listing is offered again.
+
+        If the deadline has passed, available() still hides it (SD-10).
+        """
+        self.status = self.Status.AVAILABLE
+        self.reserved_by = None
+        self.reserved_at = None
+        self.save()
+
     def __str__(self):
         return (
             f"{self.get_category_display()}: {self.quantity:g} "

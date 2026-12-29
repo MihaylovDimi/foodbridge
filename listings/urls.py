@@ -10,4 +10,5 @@ urlpatterns = [
     path("new/", views.create_listing, name="create"),
     path("available/", views.available_listings, name="available"),
     path("<int:pk>/reserve/", views.reserve_listing, name="reserve"),
+    path("<int:pk>/cancel/", views.cancel_reservation, name="cancel"),
 ]

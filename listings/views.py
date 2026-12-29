@@ -57,3 +57,18 @@ def reserve_listing(request, pk):
         return redirect("listings:available")
     messages.success(request, f"Reserved: {listing}")
     return redirect("accounts:charity_area")
+
+
+@require_POST
+@role_required(User.Role.CHARITY)
+def cancel_reservation(request, pk):
+    """US-07: a charity cancels its own reservation."""
+    listing = get_object_or_404(
+        Listing,
+        pk=pk,
+        status=Listing.Status.RESERVED,
+        reserved_by=request.user,
+    )
+    listing.cancel_reservation()
+    messages.success(request, f"Reservation cancelled: {listing}")
+    return redirect("accounts:charity_area")    
