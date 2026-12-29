@@ -135,3 +135,18 @@ def step_reserved_by_me(context, postcode):
     listing = listing_at(postcode)
     assert listing.get_status_display() == "Reserved", listing.status
     assert listing.reserved_by.username == "charity", listing.reserved_by
+
+
+@given('another charity has reserved the listing at "{postcode}"')
+def step_other_charity_reserved(context, postcode):
+    other = get_user_model().objects.create_user(
+        username="othercharity", email="other@charity.test",
+        password="Surplus-food-2026", role="CHARITY",
+    )
+    listing_at(postcode).reserve(other)
+
+
+@then('the listing at "{postcode}" is not reserved by me')
+def step_not_reserved_by_me(context, postcode):
+    listing = listing_at(postcode)
+    assert listing.reserved_by.username != "charity", "Reserved by me"

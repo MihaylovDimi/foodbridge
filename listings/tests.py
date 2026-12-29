@@ -229,3 +229,57 @@ class ReserveListingTests(TestCase):
     def test_reserving_needs_a_post_request(self):
         response = self.client.get(self.url)
         self.assertEqual(response.status_code, 405)
+
+
+class ReservationConflictTests(TestCase):
+    """US-06: duplicate and invalid reservations are refused."""
+
+    def setUp(self):
+        donor = User.objects.create_user(
+            username="greengrocer",
+            email="shop@greengrocer.test",
+            password="x-Strong-pass-1",
+            role="DONOR",
+        )
+        self.first = User.objects.create_user(
+            username="foodbank",
+            email="team@foodbank.test",
+            password="x-Strong-pass-1",
+            role="CHARITY",
+        )
+        self.second = User.objects.create_user(
+            username="shelter",
+            email="team@shelter.test",
+            password="x-Strong-pass-1",
+            role="CHARITY",
+        )
+        self.listing = make_listing(donor)
+        self.expired = make_listing(donor, hours=-1)
+        self.client.force_login(self.second)
+
+    def reserve(self, listing):
+        url = reverse("listings:reserve", args=[listing.pk])
+        return self.client.post(url, follow=True)
+
+    def test_ac1_already_reserved_listing_is_refused_with_a_message(self):
+        self.listing.reserve(self.first)
+        response = self.reserve(self.listing)
+        self.assertContains(response, "This donation is no longer available.")
+        self.listing.refresh_from_db()
+        self.assertEqual(self.listing.reserved_by, self.first)
+
+    def test_ac2_expired_listing_cannot_be_reserved(self):
+        response = self.reserve(self.expired)
+        self.assertContains(response, "This donation is no longer available.")
+        self.expired.refresh_from_db()
+        self.assertEqual(self.expired.status, Listing.Status.AVAILABLE)
+        self.assertIsNone(self.expired.reserved_by)
+
+    def test_ac3_only_one_of_two_simultaneous_reservations_succeeds(self):
+        # Both charities load the same listing before either reserves it.
+        seen_by_first = Listing.objects.get(pk=self.listing.pk)
+        seen_by_second = Listing.objects.get(pk=self.listing.pk)
+        self.assertTrue(seen_by_first.reserve(self.first))
+        self.assertFalse(seen_by_second.reserve(self.second))
+        self.listing.refresh_from_db()
+        self.assertEqual(self.listing.reserved_by, self.first)

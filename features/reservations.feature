@@ -17,3 +17,9 @@ Feature: Reserve and cancel donations
     When I open the available donations page
     Then I see 1 listings
     And I do not see the listing at "CB1 2AB"
+
+  Scenario: US-06 AC1 A donation reserved by another charity is refused
+    Given another charity has reserved the listing at "CB1 2AB"
+    When I reserve the listing at "CB1 2AB"
+    Then I see the error "This donation is no longer available."
+    And the listing at "CB1 2AB" is not reserved by me
