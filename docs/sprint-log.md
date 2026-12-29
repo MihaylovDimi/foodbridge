@@ -62,3 +62,11 @@ Roles: Edgars Product Owner, Dimitar Scrum Master, Claude Developer / Tester.
 - Question to the Product Owner: should the collection deadline have a maximum, for example 7 days?
 - Sprint 1 progress: all four stories and BUG-01 are built. 6 of 17 points accepted (US-01, US-02); US-03, US-04 and BUG-01 are in review. If they are accepted, the Sprint 1 work is finished three days early, so the Product Owner has been asked how to use the remaining days.
 - Blockers: none.
+**28 December 2026: incident and correction**
+- Problem: the Codespaces storage allowance for the month ran out, so the codespace was blocked.
+- While checking the repository from another computer, the team found that US-04 was not on GitHub. The US-04 files had been staged on 18 December, but the commit was never made, so the push had nothing to send.
+- Correction to the 18 December entry: the US-04 tests (37 unit tests, 16 BDD scenarios) passed in the codespace on 18 December, but CI only ran them on 28 December, because the code was not on GitHub until then.
+- Fix: the codespace was unlocked with a small budget capped at $1. The US-04 work was committed in TDD order, red (819769f) then green (d02b935), and each commit message says the work was written on 18 December. CI green.
+- Backup: a local development environment (Python 3.12 and a virtual environment) was set up on Dimitar's computer, so the team no longer depends only on Codespaces. 31 unit tests and 13 BDD scenarios passed locally before the US-04 commits were pushed.
+- Process change: push straight after every commit, and run git status at the end of every session to check that nothing is left uncommitted. Added to the Risk Board as R11.
+- Sent the US-03 and US-04 evidence (commits, CI and screenshots) to the Product Owner for acceptance.
