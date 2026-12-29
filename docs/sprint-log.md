@@ -78,3 +78,22 @@ Roles: Edgars Product Owner, Dimitar Scrum Master, Claude Developer / Tester.
 - Stakeholder priorities for Sprint 2: 1) reliable reservations, only one charity per listing; 2) cancellation that makes a listing available again; 3) donor confirmation and listing changes; 4) clear status. "A simple reservation process that works reliably" is preferred over more features.
 - Sprint Goal: met in the code; formally met once US-03 and US-04 are accepted.
 - Velocity so far: 7 of 17 points accepted (US-01, US-02, BUG-01). To be updated when US-03 and US-04 are accepted.
+**29 December 2026: Sprint 1 Retrospective**
+- Product Owner acceptance: US-03 and US-04 accepted by Edgars on 29 December. Sprint 1 result: all 17 of 17 points Done (US-01, US-02, US-03, US-04, BUG-01). Sprint Goal achieved. BUG-02 stays in the backlog (Could).
+- Dimitar (Scrum Master): Went well: "I kept the team organised, prepared the Sprint 1 board, ran Sprint Planning and worked closely with Claude using TDD to deliver the user stories." Did not go well: "US-04 was completed but not committed to GitHub, so the board and repository did not show the real progress. I also found BUG-01 during exploratory testing, which required additional work." Change: "I will make sure every completed piece of work is committed and pushed to GitHub promptly, keep the board updated and include regular exploratory testing alongside TDD."
+- Edgars (Product Owner): Went well: all four stories delivered and BUG-01 fixed; tests written first, with passing unit tests, BDD scenarios and CI. Did not go well: US-04 was not committed for ten days, so GitHub did not show the real progress; some defects only appeared through exploratory testing. Change: push after every meaningful commit, update the board promptly, keep TDD and exploratory testing, with attention to reservation conflicts, expired listings and cancellation.
+- Claude (Developer / Tester): Went well: red then green for every story; exploratory testing found a real security defect (BUG-01). Did not go well: the 18 December entry said "CI green" for US-04 without checking GitHub Actions. Change: check GitHub Actions before writing "CI green" in the log.
+- Actions for Sprint 2: 1) push straight after every commit and run git status at the end of each session (R11); 2) check GitHub Actions before recording CI results; 3) move cards on the board when the work moves; 4) one exploratory testing session for the reservation workflow.
+
+## Sprint 2 (29 to 30 December 2026)
+
+Roles: Claude Product Owner, Edgars Scrum Master, Dimitar Developer / Tester (pairing with Claude for code).
+
+**29 December 2026: Sprint Planning**
+- Sprint 2 started late because Sprint 1 was closed on 29 December, so the sprint has two working days.
+- Sprint Goal: "Charities can reliably reserve available food donations and cancel reservations, without duplicate bookings or reservations of expired listings."
+- Sprint Backlog: US-05 Reserve a listing (3), US-06 Prevent duplicate and invalid reservations (5), US-07 Cancel a reservation (2). Total 10 points. Sprint 1 velocity was 17, but the scope is kept small because the sprint is short (Scrum Master's advice).
+- Based on the stakeholder's priorities from the Sprint 1 Review: reliable reservations first, then cancellation.
+- Product Owner decision SD-12: the reservation must be protected in the database, not only by hiding a button. A listing is reserved with one database update that succeeds only while the listing is still available, so two charities can never both succeed.
+- Product Owner decision SD-13: if US-05 to US-07 are Done before the end of the sprint, the Product Owner will add US-08, US-09 and US-10 in that order.
+- Acceptance criteria added to issues #9, #10 and #11.
