@@ -105,3 +105,8 @@ Roles: Claude Product Owner, Edgars Scrum Master, Dimitar Developer / Tester (pa
 - Done: exploratory testing session in the browser (Sprint 1 Retrospective action 4): a reservation, two charities reserving the same donation at the same time in two browser windows (the second was refused with "This donation is no longer available."), and a cancellation. No defects found.
 - Done: US-05, US-06 and US-07 accepted by the Product Owner. Sprint 2 progress: 10 of 10 points Done. Sprint Goal achieved.
 - Blockers: none.
+
+**29 December 2026: Scrum Master verification (Edgars)**
+- Checked `main` and GitHub Actions after the daily sync: `listings/` and `features/` are still on US-04, and the US-05, US-06 and US-07 code and tests are not pushed yet.
+- Logged as a recurrence of Risk R11 (Retro Actions 1 and 2). Asked the Developer to run `git status` and push US-05 to US-07 so CI can verify the 49 unit tests and 19 BDD scenarios.
+- Active blocker: US-05 to US-07 awaiting push to `main` and GitHub Actions confirmation.
