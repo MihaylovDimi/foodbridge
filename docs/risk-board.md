@@ -2,7 +2,7 @@
 
 Scoring: Low = 1, Medium = 2, High = 3. Score = Probability × Impact. The board is reviewed at every Sprint Review and Retrospective.
 
-Last reviewed: 29 December 2026 (Sprint 1 Review)
+Last reviewed: 29 December 2026 (Sprint 2 Scrum Master check)
 
 | ID | Risk | Category | Probability | Impact | Score | Mitigation | Status |
 |----|------|----------|-------------|--------|-------|------------|--------|
@@ -16,5 +16,5 @@ Last reviewed: 29 December 2026 (Sprint 1 Review)
 | R7 | The stakeholder changes requirements late | Requirement | Medium | Medium | 4 | Sprint Review with the stakeholder at the end of every sprint; the Product Owner re-prioritises the backlog | Open |
 | R8 | Secret key or passwords committed to the public repository | Security | Low | High | 3 | Settings read from environment variables (done in T-01) | Mitigated |
 | R9 | SQLite is not suitable for a live multi-user service | Technical | Low | Medium | 2 | Accepted for the MVP demonstration; PostgreSQL noted for a production release | Accepted |
-| R11 | Finished work is not committed or pushed, so GitHub and CI do not show the real state of the code (happened with US-04, found on 28 December) | Process | Medium | High | 6 | Push straight after every commit; run git status at the end of every session; the Definition of Done needs CI green on GitHub, not only local tests | Open |
+| R11 | Finished work is not committed or pushed, so GitHub and CI do not show the real state of the code (happened with US-04 on 28 December; recurred with US-05 to US-07 on 29 December) | Process | High | High | 9 | Push straight after every commit; run git status at the end of every session; Scrum Master verifies GitHub Actions directly before recording CI green | Open |
 | R12 | The free Codespaces allowance runs out and the team cannot work (happened on 28 December) | Tools | Medium | Medium | 4 | Local development environment set up on Dimitar's computer; unused codespaces deleted; spending capped at $1 | Reduced |
