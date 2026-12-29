@@ -13,7 +13,7 @@
           <td>{{ listing.get_category_display }}: {{ listing.quantity|floatformat:"-2" }} {{ listing.get_unit_display }}{% if listing.description %} ({{ listing.description }}){% endif %}</td>
           <td>{{ listing.postcode }}</td>
           <td>{{ listing.collection_deadline|date:"j M Y, H:i" }}</td>
-          <td>{{ listing.get_status_display }}</td>
+          <td>{{ listing.display_status }}{% if listing.reserved_by %} by {{ listing.reserved_by.organisation_name }}{% endif %}</td>
           <td>
             {% if listing.status == "RESERVED" %}
               <form method="post" action="{% url 'listings:confirm' listing.pk %}">

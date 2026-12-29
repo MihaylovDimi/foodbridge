@@ -82,6 +82,14 @@ class Listing(models.Model):
     class Meta:
         ordering = ["collection_deadline"]
 
+    @property
+    def display_status(self):
+        """US-09: the status shown; an old Available listing is Expired."""
+        expired = self.collection_deadline <= timezone.now()
+        if self.status == self.Status.AVAILABLE and expired:
+            return "Expired"
+        return self.get_status_display()
+
     def reserve(self, charity):
         """US-05 and US-06: reserve this listing for the charity.
 
