@@ -2,7 +2,8 @@
 
 from django.contrib import messages
 from django.db.models import Q
-from django.shortcuts import redirect, render
+from django.shortcuts import get_object_or_404, redirect, render
+from django.views.decorators.http import require_POST
 
 from accounts.decorators import role_required
 from accounts.models import User
@@ -44,3 +45,13 @@ def available_listings(request):
         "listings/available_list.html",
         {"form": form, "listings": listings},
     )
+
+
+@require_POST
+@role_required(User.Role.CHARITY)
+def reserve_listing(request, pk):
+    """US-05: a charity reserves an available listing."""
+    listing = get_object_or_404(Listing.objects.available(), pk=pk)
+    listing.reserve(request.user)
+    messages.success(request, f"Reserved: {listing}")
+    return redirect("accounts:charity_area")

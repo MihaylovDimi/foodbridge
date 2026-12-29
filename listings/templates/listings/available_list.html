@@ -9,13 +9,19 @@
   </form>
   {% if listings %}
     <table>
-      <tr><th>Food</th><th>Location</th><th>Collect by</th><th>Donor</th></tr>
+      <tr><th>Food</th><th>Location</th><th>Collect by</th><th>Donor</th><th></th></tr>
       {% for listing in listings %}
         <tr class="listing">
           <td>{{ listing.get_category_display }}: {{ listing.quantity|floatformat:"-2" }} {{ listing.get_unit_display }}{% if listing.description %} ({{ listing.description }}){% endif %}</td>
           <td>{{ listing.address }}, {{ listing.postcode }}</td>
           <td>{{ listing.collection_deadline|date:"j M Y, H:i" }}</td>
           <td>{{ listing.donor.organisation_name }}</td>
+          <td>
+            <form method="post" action="{% url 'listings:reserve' listing.pk %}">
+              {% csrf_token %}
+              <button type="submit" class="button">Reserve</button>
+            </form>
+          </td>
         </tr>
       {% endfor %}
     </table>

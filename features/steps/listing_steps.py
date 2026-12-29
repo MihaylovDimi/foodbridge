@@ -116,3 +116,22 @@ def step_see_listing(context, postcode):
 @then('I do not see the listing at "{postcode}"')
 def step_not_see_listing(context, postcode):
     assert postcode not in context.response.content.decode()
+
+
+def listing_at(postcode):
+    return listing_model().objects.get(postcode=postcode)
+
+
+@when('I reserve the listing at "{postcode}"')
+def step_reserve(context, postcode):
+    listing = listing_at(postcode)
+    context.response = context.client.post(
+        reverse("listings:reserve", args=[listing.pk]), follow=True
+    )
+
+
+@then('the listing at "{postcode}" is reserved by me')
+def step_reserved_by_me(context, postcode):
+    listing = listing_at(postcode)
+    assert listing.get_status_display() == "Reserved", listing.status
+    assert listing.reserved_by.username == "charity", listing.reserved_by

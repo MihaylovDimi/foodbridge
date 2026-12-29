@@ -180,3 +180,52 @@ class AvailableListingsTests(TestCase):
         self.client.force_login(self.donor)
         response = self.client.get(self.url)
         self.assertEqual(response.status_code, 403)
+
+
+class ReserveListingTests(TestCase):
+    """US-05: a charity reserves an available listing."""
+
+    def setUp(self):
+        self.donor = User.objects.create_user(
+            username="greengrocer",
+            email="shop@greengrocer.test",
+            password="x-Strong-pass-1",
+            role="DONOR",
+        )
+        self.charity = User.objects.create_user(
+            username="foodbank",
+            email="team@foodbank.test",
+            password="x-Strong-pass-1",
+            role="CHARITY",
+            organisation_name="Cambridge Food Bank",
+        )
+        self.listing = make_listing(self.donor)
+        self.url = reverse("listings:reserve", args=[self.listing.pk])
+        self.client.force_login(self.charity)
+
+    def test_ac1_reserving_marks_the_listing_reserved_by_the_charity(self):
+        response = self.client.post(self.url)
+        self.listing.refresh_from_db()
+        self.assertEqual(self.listing.status, Listing.Status.RESERVED)
+        self.assertEqual(self.listing.reserved_by, self.charity)
+        self.assertIsNotNone(self.listing.reserved_at)
+        self.assertRedirects(response, reverse("accounts:charity_area"))
+
+    def test_ac2_reserved_listing_is_no_longer_available(self):
+        self.client.post(self.url)
+        response = self.client.get(reverse("listings:available"))
+        self.assertEqual(list(response.context["listings"]), [])
+
+    def test_ac3_charity_sees_its_reservation_on_its_page(self):
+        self.client.post(self.url)
+        response = self.client.get(reverse("accounts:charity_area"))
+        self.assertContains(response, "12 Mill Road, Cambridge")
+
+    def test_ac4_donor_cannot_reserve(self):
+        self.client.force_login(self.donor)
+        response = self.client.post(self.url)
+        self.assertEqual(response.status_code, 403)
+
+    def test_reserving_needs_a_post_request(self):
+        response = self.client.get(self.url)
+        self.assertEqual(response.status_code, 405)

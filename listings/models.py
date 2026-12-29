@@ -67,11 +67,27 @@ class Listing(models.Model):
         max_length=10, choices=Status.choices, default=Status.AVAILABLE
     )
     created_at = models.DateTimeField(auto_now_add=True)
+    # US-05: which charity reserved the listing, and when.
+    reserved_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="reservations",
+    )
+    reserved_at = models.DateTimeField(null=True, blank=True)
 
     objects = ListingQuerySet.as_manager()
 
     class Meta:
         ordering = ["collection_deadline"]
+
+    def reserve(self, charity):
+        """US-05: the charity reserves this listing."""
+        self.status = self.Status.RESERVED
+        self.reserved_by = charity
+        self.reserved_at = timezone.now()
+        self.save()
 
     def __str__(self):
         return (
