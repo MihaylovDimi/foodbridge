@@ -107,6 +107,11 @@ class Listing(models.Model):
         self.reserved_at = None
         self.save()
 
+    def confirm_collected(self):
+        """US-08: the donor confirms the charity collected the food."""
+        self.status = self.Status.COLLECTED
+        self.save()
+
     def __str__(self):
         return (
             f"{self.get_category_display()}: {self.quantity:g} "

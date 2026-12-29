@@ -72,3 +72,18 @@ def cancel_reservation(request, pk):
     listing.cancel_reservation()
     messages.success(request, f"Reservation cancelled: {listing}")
     return redirect("accounts:charity_area")
+
+
+@require_POST
+@role_required(User.Role.DONOR)
+def confirm_collection(request, pk):
+    """US-08: a donor confirms that a reserved listing was collected."""
+    listing = get_object_or_404(
+        Listing,
+        pk=pk,
+        donor=request.user,
+        status=Listing.Status.RESERVED,
+    )
+    listing.confirm_collected()
+    messages.success(request, f"Collection confirmed: {listing}")
+    return redirect("accounts:donor_area")
