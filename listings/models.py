@@ -83,11 +83,19 @@ class Listing(models.Model):
         ordering = ["collection_deadline"]
 
     def reserve(self, charity):
-        """US-05: the charity reserves this listing."""
-        self.status = self.Status.RESERVED
-        self.reserved_by = charity
-        self.reserved_at = timezone.now()
-        self.save()
+        """US-05 and US-06: reserve this listing for the charity.
+
+        Decision SD-12: one database update that only succeeds while the
+        listing is still available, so two charities can never both
+        reserve it. Returns True if this charity got the reservation.
+        """
+        updated = Listing.objects.available().filter(pk=self.pk).update(
+            status=self.Status.RESERVED,
+            reserved_by=charity,
+            reserved_at=timezone.now(),
+        )
+        self.refresh_from_db()
+        return updated == 1
 
     def __str__(self):
         return (

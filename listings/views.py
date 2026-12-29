@@ -50,8 +50,10 @@ def available_listings(request):
 @require_POST
 @role_required(User.Role.CHARITY)
 def reserve_listing(request, pk):
-    """US-05: a charity reserves an available listing."""
-    listing = get_object_or_404(Listing.objects.available(), pk=pk)
-    listing.reserve(request.user)
+    """US-05 and US-06: a charity reserves an available listing."""
+    listing = get_object_or_404(Listing, pk=pk)
+    if not listing.reserve(request.user):
+        messages.error(request, "This donation is no longer available.")
+        return redirect("listings:available")
     messages.success(request, f"Reserved: {listing}")
     return redirect("accounts:charity_area")
