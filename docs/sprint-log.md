@@ -42,24 +42,24 @@ Roles: Edgars Product Owner, Dimitar Scrum Master, Claude Developer / Tester.
 - Done: exploratory testing found BUG-01 (usernames can mix alphabets that look identical). The Product Owner set it to high priority, to be fixed before the pilot, and wrote its acceptance criteria. Added to the Risk Board as R10.
 - Next: decide whether BUG-01 joins Sprint 1; start US-02.
 - Blockers: none.
-- Scope change: the Product Owner added BUG-01 (1 point) to Sprint 1, because a security defect should be fixed where it was found, before charity registration (US-02) reuses the same rule. Sprint 1 forecast is now 17 points. The Development Team confirmed it is achievable. The Sprint Goal is unchanged.
+- Scope change: the Product Owner added BUG-01 (1 point) to Sprint 1, because a security defect should be fixed where it was found before charity registration (US-02) reuses the same rule. Sprint 1 forecast is now 17 points. The Development Team confirmed it is achievable. The Sprint Goal is unchanged.
 
 **17 December 2026: daily sync**
-- Done: BUG-01 fixed with TDD. Red: 3 failures and 2 errors (a username with a Cyrillic letter was still accepted). Green: usernames now accept only Latin letters, numbers and @/./+/-/_; 15 unit tests and 7 BDD scenarios pass. New command check_usernames found two development accounts that both looked like "NewTest"; they were deleted. BUG-01 is in review with the Product Owner.
-- Done: US-02 built with TDD, reusing the US-01 registration. Red: 5 errors; the AC4 scenario already passed because the US-01 role protection covered the donor pages. Green: 20 unit tests and 10 BDD scenarios pass, CI green.
-- Done: US-02 accepted by the Product Owner. After his review an explicit invalid-email test for charities was added (21 unit tests).
+- Done: BUG-01 fixed with TDD. Red: 3 failures and 2 errors (a username with a Cyrillic letter was still accepted). Green: usernames now accept only Latin letters, numbers, and @/./+/-/_; 15 unit tests and 7 BDD scenarios pass. New command check_usernames found two development accounts that both looked like "NewTest"; they were deleted. BUG-01 is in review with the Product Owner.
+- Done: US-02 built with TDD, reusing the US-01 registration. Red: 5 errors; the AC4 scenario already passed because the US-01 role protection covered the donor pages. Green: 20 unit tests and 10 BDD scenarios pass; CI is green.
+- Done: US-02 accepted by the Product Owner. After his review, an explicit invalid-email test for charities was added (21 unit tests).
 - Done: exploratory boundary test found BUG-02 (the browser silently cuts usernames longer than 150 characters). The Product Owner set it to low priority (Could) and kept it out of Sprint 1.
 - Sprint 1 progress: 6 of 17 points Done (US-01, US-02); BUG-01 in review.
 - Next: US-03 (create a food listing).
 - Blockers: none.
 
-- **18 Dec, Edgars (PO): Accepted BUG-01 and moved to Done. Confirmed US-01 and US-02 accepted, BUG-02 kept in backlog as Could.
+- **18 Dec, Edgars (PO): Accepted BUG-01 and moved to Done. Confirmed US-01 and US-02 accepted; BUG-02 kept in backlog as Could.
 
 **18 December 2026: daily sync**
 - Done: US-03 built with TDD. Red: the Listing model did not exist, so the listing tests could not load. Green: the first FoodBridge model (category, quantity and unit, UK postcode and address, future collection deadline, status Available), the donor's "Offer surplus food" page and a "Your listings" table. 31 unit tests and 13 BDD scenarios pass, CI green.
-- Done: US-04 built with TDD. Red: 6 errors. Green: the charity's "Available food" page shows only Available listings with a future deadline (SD-10) and filters by category and by part of a postcode or address; it shows a message when nothing matches. The "available" rule is written once in the model, so US-05 and US-06 will reuse it. 37 unit tests and 16 BDD scenarios pass, CI green.
+- Done: US-04 built with TDD. Red: 6 errors. Green: the charity's "Available food" page shows only Available listings with a future deadline (SD-10) and filters by category and by part of a postcode or address; it shows a message when nothing matches. The "available" rule is written once in the model, so US-05 and US-06 will reuse it. 37 unit tests and 16 BDD scenarios pass; CI green.
 - Done: both stories tested in the browser and sent to the Product Owner with screenshots for each acceptance criterion.
-- Question to the Product Owner: should the collection deadline have a maximum, for example 7 days?
+- Question to the Product Owner: should the collection deadline have a maximum, for example, 7 days?
 - Sprint 1 progress: all four stories and BUG-01 are built. 6 of 17 points accepted (US-01, US-02); US-03, US-04 and BUG-01 are in review. If they are accepted, the Sprint 1 work is finished three days early, so the Product Owner has been asked how to use the remaining days.
 - Blockers: none.
 **28 December 2026: incident and correction**
@@ -70,3 +70,11 @@ Roles: Edgars Product Owner, Dimitar Scrum Master, Claude Developer / Tester.
 - Backup: a local development environment (Python 3.12 and a virtual environment) was set up on Dimitar's computer, so the team no longer depends only on Codespaces. 31 unit tests and 13 BDD scenarios passed locally before the US-04 commits were pushed.
 - Process change: push straight after every commit, and run git status at the end of every session to check that nothing is left uncommitted. Added to the Risk Board as R11.
 - Sent the US-03 and US-04 evidence (commits, CI and screenshots) to the Product Owner for acceptance.
+**29 December 2026: Sprint 1 Review (in writing)**
+- The Sprint Review planned for 21 December was held on 29 December, in writing, with the stakeholder Sam Patel (Operations Manager, played by ChatGPT).
+- Shown: US-01, US-02, US-03, US-04 and BUG-01. BUG-02 was not done (Could).
+- Product Owner decisions (Edgars): BUG-01 accepted and Done. US-03 and US-04 stay in review until he has checked the evidence. SD-11: no fixed maximum collection deadline for the MVP; the deadline must be in the future when a listing is created, and a listing must stop appearing as available once its deadline has passed.
+- Stakeholder feedback: the work matches how FoodBridge works day to day, and the listing details (quantity, unit, location, deadline) are what charities need. The Latin-only usernames fix is sensible. Still needed: donors must be able to correct a listing (US-10), charities must never see expired or reserved listings as available (US-06), and everyone needs a clear status (US-09). The deadline must be very visible to charities. Later, charities should be able to judge whether a collection is practical for them.
+- Stakeholder priorities for Sprint 2: 1) reliable reservations, only one charity per listing; 2) cancellation that makes a listing available again; 3) donor confirmation and listing changes; 4) clear status. "A simple reservation process that works reliably" is preferred over more features.
+- Sprint Goal: met in the code; formally met once US-03 and US-04 are accepted.
+- Velocity so far: 7 of 17 points accepted (US-01, US-02, BUG-01). To be updated when US-03 and US-04 are accepted.
