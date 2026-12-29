@@ -171,3 +171,41 @@ def step_available_again(context, postcode):
     listing = listing_at(postcode)
     assert listing.get_status_display() == "Available", listing.status
     assert listing.reserved_by is None, listing.reserved_by
+
+
+@given('I have a listing at "{postcode}"')
+def step_i_have_listing(context, postcode):
+    me = get_user_model().objects.get(username="donor")
+    listing_model().objects.create(
+        donor=me,
+        category="BAKERY",
+        quantity=10,
+        unit="ITEMS",
+        postcode=postcode,
+        address="1 Test Street, Cambridge",
+        collection_deadline=timezone.now() + timedelta(hours=24),
+    )
+
+
+@given('a charity has reserved my listing at "{postcode}"')
+def step_charity_reserved_mine(context, postcode):
+    charity = get_user_model().objects.create_user(
+        username="foodbank", email="team@foodbank.test",
+        password="Surplus-food-2026", role="CHARITY",
+        organisation_name="Cambridge Food Bank",
+    )
+    listing_at(postcode).reserve(charity)
+
+
+@when('I confirm that the listing at "{postcode}" was collected')
+def step_confirm(context, postcode):
+    listing = listing_at(postcode)
+    context.response = context.client.post(
+        reverse("listings:confirm", args=[listing.pk]), follow=True
+    )
+
+
+@then('the listing at "{postcode}" is "{status}"')
+def step_listing_status(context, postcode, status):
+    listing = listing_at(postcode)
+    assert listing.get_status_display() == status, listing.status

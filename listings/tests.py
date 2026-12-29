@@ -344,3 +344,62 @@ class CancelReservationTests(TestCase):
         response = self.client.get(reverse("accounts:charity_area"))
         url = reverse("listings:cancel", args=[self.listing.pk])
         self.assertContains(response, url)
+
+
+class ConfirmCollectionTests(TestCase):
+    """US-08: a donor confirms that a reserved listing was collected."""
+
+    def setUp(self):
+        self.donor = User.objects.create_user(
+            username="greengrocer",
+            email="shop@greengrocer.test",
+            password="x-Strong-pass-1",
+            role="DONOR",
+        )
+        self.charity = User.objects.create_user(
+            username="foodbank",
+            email="team@foodbank.test",
+            password="x-Strong-pass-1",
+            role="CHARITY",
+        )
+        self.listing = make_listing(self.donor)
+        self.listing.reserve(self.charity)
+        self.client.force_login(self.donor)
+
+    def confirm(self, listing):
+        url = reverse("listings:confirm", args=[listing.pk])
+        return self.client.post(url)
+
+    def test_ac1_donor_confirms_a_reserved_listing_as_collected(self):
+        response = self.confirm(self.listing)
+        self.listing.refresh_from_db()
+        self.assertEqual(self.listing.status, Listing.Status.COLLECTED)
+        self.assertRedirects(response, reverse("accounts:donor_area"))
+
+    def test_ac2_an_available_listing_cannot_be_confirmed(self):
+        available = make_listing(self.donor)
+        response = self.confirm(available)
+        self.assertEqual(response.status_code, 404)
+        available.refresh_from_db()
+        self.assertEqual(available.status, Listing.Status.AVAILABLE)
+
+    def test_ac3_donor_cannot_confirm_another_donors_listing(self):
+        other = User.objects.create_user(
+            username="bakery",
+            email="team@bakery.test",
+            password="x-Strong-pass-1",
+            role="DONOR",
+        )
+        self.client.force_login(other)
+        response = self.confirm(self.listing)
+        self.assertEqual(response.status_code, 404)
+
+    def test_ac4_charity_cannot_confirm(self):
+        self.client.force_login(self.charity)
+        response = self.confirm(self.listing)
+        self.assertEqual(response.status_code, 403)
+
+    def test_donor_page_has_a_confirm_button(self):
+        response = self.client.get(reverse("accounts:donor_area"))
+        url = reverse("listings:confirm", args=[self.listing.pk])
+        self.assertContains(response, url)
