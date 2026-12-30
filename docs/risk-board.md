@@ -2,7 +2,7 @@
 
 Scoring: Low = 1, Medium = 2, High = 3. Score = Probability × Impact. The board is reviewed at every Sprint Review and Retrospective.
 
-Last reviewed: 29 December 2026 (Sprint 2 Scrum Master check)
+Last reviewed: 30 December 2026 (Sprint 2 Review and Retrospective)
 
 | ID | Risk | Category | Probability | Impact | Score | Mitigation | Status |
 |----|------|----------|-------------|--------|-------|------------|--------|
