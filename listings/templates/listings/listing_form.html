@@ -1,10 +1,10 @@
 {% extends "base.html" %}
-{% block title %}New listing | FoodBridge{% endblock %}
+{% block title %}{% if editing %}Edit listing{% else %}New listing{% endif %} | FoodBridge{% endblock %}
 {% block content %}
-  <h1>Offer surplus food</h1>
+  <h1>{% if editing %}Edit your listing{% else %}Offer surplus food{% endif %}</h1>
   <form method="post" novalidate>
     {% csrf_token %}
     {{ form.as_div }}
-    <button type="submit" class="button">Create listing</button>
+    <button type="submit" class="button">{% if editing %}Save changes{% else %}Create listing{% endif %}</button>
   </form>
 {% endblock %}

@@ -20,6 +20,12 @@
                 {% csrf_token %}
                 <button type="submit" class="button">Confirm collected</button>
               </form>
+            {% elif listing.status == "AVAILABLE" %}
+              <a href="{% url 'listings:edit' listing.pk %}">Edit</a>
+              <form method="post" action="{% url 'listings:withdraw' listing.pk %}">
+                {% csrf_token %}
+                <button type="submit" class="button">Withdraw</button>
+              </form>
             {% endif %}
           </td>
         </tr>

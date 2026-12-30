@@ -12,4 +12,6 @@ urlpatterns = [
     path("<int:pk>/reserve/", views.reserve_listing, name="reserve"),
     path("<int:pk>/cancel/", views.cancel_reservation, name="cancel"),
     path("<int:pk>/confirm/", views.confirm_collection, name="confirm"),
+    path("<int:pk>/edit/", views.edit_listing, name="edit"),
+    path("<int:pk>/withdraw/", views.withdraw_listing, name="withdraw"),
 ]

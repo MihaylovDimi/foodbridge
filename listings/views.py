@@ -87,3 +87,39 @@ def confirm_collection(request, pk):
     listing.confirm_collected()
     messages.success(request, f"Collection confirmed: {listing}")
     return redirect("accounts:donor_area")
+
+
+def own_available_listing(request, pk):
+    """US-10: only the donor's own listing, and only while Available."""
+    return get_object_or_404(
+        Listing,
+        pk=pk,
+        donor=request.user,
+        status=Listing.Status.AVAILABLE,
+    )
+
+
+@role_required(User.Role.DONOR)
+def edit_listing(request, pk):
+    """US-10: a donor corrects an available listing."""
+    listing = own_available_listing(request, pk)
+    form = ListingForm(request.POST or None, instance=listing)
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        messages.success(request, f"Listing updated: {listing}")
+        return redirect("accounts:donor_area")
+    return render(
+        request,
+        "listings/listing_form.html",
+        {"form": form, "editing": True},
+    )
+
+
+@require_POST
+@role_required(User.Role.DONOR)
+def withdraw_listing(request, pk):
+    """US-10: a donor withdraws an available listing."""
+    listing = own_available_listing(request, pk)
+    listing.withdraw()
+    messages.success(request, f"Listing withdrawn: {listing}")
+    return redirect("accounts:donor_area")

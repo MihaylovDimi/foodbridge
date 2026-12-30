@@ -43,6 +43,7 @@ class Listing(models.Model):
         AVAILABLE = "AVAILABLE", "Available"
         RESERVED = "RESERVED", "Reserved"
         COLLECTED = "COLLECTED", "Collected"
+        WITHDRAWN = "WITHDRAWN", "Withdrawn"
 
     donor = models.ForeignKey(
         settings.AUTH_USER_MODEL,
@@ -118,6 +119,11 @@ class Listing(models.Model):
     def confirm_collected(self):
         """US-08: the donor confirms the charity collected the food."""
         self.status = self.Status.COLLECTED
+        self.save()
+
+    def withdraw(self):
+        """US-10: the donor withdraws food that is no longer available."""
+        self.status = self.Status.WITHDRAWN
         self.save()
 
     def __str__(self):
