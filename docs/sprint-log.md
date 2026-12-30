@@ -131,3 +131,18 @@ Roles: Claude Product Owner, Edgars Scrum Master, Dimitar Developer / Tester (pa
 - Claude (Product Owner): Went well: the Sprint Goal was reached on the first day, so US-08 to US-10 were added in the stakeholder's priority order (SD-13); every red and green step was checked before it reached the Developer. Did not go well: accepted US-05 to US-07 before CI had run them on GitHub, repeating the Sprint 1 mistake. Change: the Product Owner accepts a story only after seeing CI green for that story's commit.
 - Edgars (Scrum Master): Went well: checked `main` and GitHub Actions directly, caught the unpushed US-05 to US-07 commits (Risk R11) and escalated the Risk Board, which exposed a real flake8 CI failure and led to clean red/green pushes for US-08 to US-10; all 20 story points delivered with CI green. Did not go well: earlier Sprint 2 log entries were pushed before CI ran and under one account, making the audit trail uneven until corrected. Change: keep strict role ownership of commits moving into Sprint 3 as Developer / Tester—pull before starting, push every TDD red/green commit directly, and verify CI green before requesting acceptance.
 - Actions for Sprint 3: (1) work in one environment, run `git pull` before starting, and read push output every time; (2) Product Owner only accepts a story after verifying CI green on GitHub Actions; (3) Developer / Tester (Edgars) commits and pushes Sprint 3 work under `EdgarsCer`; (4) run full lifecycle, permission, and expiry checks ahead of the pilot demo.
+
+## Sprint 3 (31 December 2026 to 5 January 2027)
+
+Roles: Dimitar Product Owner, Claude Scrum Master, Edgars Developer / Tester.
+
+**30 December 2026: Sprint Planning (in writing, the evening before the sprint starts)**
+- Claude (Scrum Master) prepared the agenda. The Product Owner wrote the acceptance criteria earlier the same day (backlog refinement).
+- Sprint Goal: "FoodBridge staff can see what is happening on the platform, and the complete donation lifecycle is proven ready for the pilot demonstration."
+- Based on the stakeholder's priorities from the Sprint 2 Review: complete lifecycle, permissions, clear statuses, realistic demo data.
+- Sprint Backlog with the Developer's estimates, in priority order: US-12 #16 (3), US-11 #15 (5), T-05 #24 (3), T-04 #23 (2). Total 13 points.
+- US-13 #17 (3) is a stretch item, pulled in only if the rest is Done with green CI, as in Sprint 2.
+- Capacity: lower than Sprint 2 (20 points). Edgars has family visiting and a work shift on 4 January: a session on 31 December, lighter sessions on 1 to 3 January, 4 January light, 5 January to finish and verify.
+- Presentation: the team will present Sprint 2 (reservations, the double-booking fix for R2, and the push and CI turnaround). Rehearsal on 6 January.
+- Rules: one local environment, git pull before starting, push after every red and green commit and read the push output, the Product Owner accepts only with CI green for the story's commit (R11).
+- Not in this sprint, kept in the backlog (Could): listings grouped by status and an audit trail (stakeholder ideas from the Sprint 2 Review).
