@@ -84,3 +84,14 @@ def step_registration_result(context, result):
 @then("access is refused")
 def step_access_refused(context):
     assert context.response.status_code == 403
+
+
+@given("I am logged in as an admin")
+def step_logged_in_admin(context):
+    user = get_user_model().objects.create_user(
+        username="admin",
+        email="admin@test.test",
+        password=PASSWORD,
+        role="ADMIN",
+    )
+    context.client.force_login(user)

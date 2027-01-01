@@ -222,3 +222,87 @@ def step_withdraw(context, postcode):
     context.response = context.client.post(
         reverse("listings:withdraw", args=[listing.pk]), follow=True
     )
+
+
+def demo_users():
+    User = get_user_model()
+    donor, _ = User.objects.get_or_create(
+        username="shopdonor",
+        defaults={
+            "email": "shop@donor.test",
+            "role": "DONOR",
+            "organisation_name": "Test Shop",
+        },
+    )
+    charity, _ = User.objects.get_or_create(
+        username="foodbank",
+        defaults={
+            "email": "team@foodbank.test",
+            "role": "CHARITY",
+            "organisation_name": "Cambridge Food Bank",
+        },
+    )
+    return donor, charity
+
+
+def create_reservation(postcode, hours, collected=False):
+    Listing = listing_model()
+    donor, charity = demo_users()
+    listing = Listing.objects.create(
+        donor=donor,
+        category="BAKERY",
+        quantity=10,
+        unit="ITEMS",
+        postcode=postcode,
+        address="1 Test Street, Cambridge",
+        collection_deadline=timezone.now() + timedelta(hours=24),
+    )
+    listing.reserve(charity)
+    if hours < 0:
+        Listing.objects.filter(pk=listing.pk).update(
+            collection_deadline=timezone.now() + timedelta(hours=hours)
+        )
+        listing.refresh_from_db()
+    if collected:
+        listing.confirm_collected()
+    return listing
+
+
+@given('an overdue reservation exists at "{postcode}"')
+def step_overdue_reservation(context, postcode):
+    create_reservation(postcode, hours=-2)
+
+
+@given('a collected reservation exists at "{postcode}"')
+def step_collected_reservation(context, postcode):
+    create_reservation(postcode, hours=-2, collected=True)
+
+
+@given('a future reservation exists at "{postcode}"')
+def step_future_reservation(context, postcode):
+    create_reservation(postcode, hours=4)
+
+
+@given('my listing at "{postcode}" is an overdue reservation')
+def step_my_overdue_reservation(context, postcode):
+    Listing = listing_model()
+    donor = get_user_model().objects.get(username="donor")
+    _, charity = demo_users()
+    listing = Listing.objects.create(
+        donor=donor,
+        category="BAKERY",
+        quantity=10,
+        unit="ITEMS",
+        postcode=postcode,
+        address="1 Test Street, Cambridge",
+        collection_deadline=timezone.now() + timedelta(hours=24),
+    )
+    listing.reserve(charity)
+    Listing.objects.filter(pk=listing.pk).update(
+        collection_deadline=timezone.now() - timedelta(hours=2)
+    )
+
+
+@when("I open the unresolved collections page")
+def step_open_unresolved(context):
+    context.response = context.client.get(reverse("listings:unresolved"))

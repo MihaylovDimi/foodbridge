@@ -506,3 +506,87 @@ class EditAndWithdrawListingTests(TestCase):
         self.listing.reserve(charity)
         self.assertEqual(self.client.get(self.edit_url).status_code, 404)
         self.assertEqual(self.client.post(self.withdraw_url).status_code, 404)
+
+
+class UnresolvedCollectionsTests(TestCase):
+    """US-12: admin view of overdue, unconfirmed reservations."""
+
+    def setUp(self):
+        self.url = reverse("listings:unresolved")
+        self.admin = User.objects.create_user(
+            username="staffadmin",
+            email="admin@foodbridge.test",
+            password="x-Strong-pass-1",
+            role=User.Role.ADMIN,
+        )
+        self.donor = User.objects.create_user(
+            username="greengrocer",
+            email="shop@greengrocer.test",
+            password="x-Strong-pass-1",
+            role=User.Role.DONOR,
+            organisation_name="Mill Road Greengrocer",
+        )
+        self.charity = User.objects.create_user(
+            username="foodbank",
+            email="team@foodbank.test",
+            password="x-Strong-pass-1",
+            role=User.Role.CHARITY,
+            organisation_name="Cambridge Food Bank",
+        )
+        self.client.force_login(self.admin)
+
+    def make_overdue_reservation(self, postcode="CB1 2AB"):
+        listing = make_listing(self.donor, postcode=postcode)
+        listing.reserve(self.charity)
+        Listing.objects.filter(pk=listing.pk).update(
+            collection_deadline=timezone.now() - timedelta(hours=2)
+        )
+        listing.refresh_from_db()
+        return listing
+
+    def test_ac1_admin_sees_overdue_unconfirmed_reservations(self):
+        overdue = self.make_overdue_reservation()
+        response = self.client.get(self.url)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(list(response.context["listings"]), [overdue])
+
+    def test_ac2_shows_donor_and_charity_names_and_emails(self):
+        self.make_overdue_reservation()
+        response = self.client.get(self.url)
+        self.assertContains(response, "Mill Road Greengrocer")
+        self.assertContains(response, "shop@greengrocer.test")
+        self.assertContains(response, "Cambridge Food Bank")
+        self.assertContains(response, "team@foodbank.test")
+
+    def test_ac3_hides_collected_withdrawn_and_still_valid_listings(self):
+        overdue = self.make_overdue_reservation(postcode="CB1 2AB")
+        collected = self.make_overdue_reservation(postcode="CB2 1AA")
+        collected.confirm_collected()
+        withdrawn = make_listing(self.donor, postcode="CB3 1BB", hours=-2)
+        withdrawn.withdraw()
+        still_valid = make_listing(self.donor, postcode="CB4 1CC", hours=4)
+        still_valid.reserve(self.charity)
+        make_listing(self.donor, postcode="CB5 1DD", hours=4)
+        make_listing(self.donor, postcode="CB6 1EE", hours=-2)
+        response = self.client.get(self.url)
+        self.assertEqual(list(response.context["listings"]), [overdue])
+
+    def test_ac4_shows_not_collected_to_donor_and_charity(self):
+        listing = self.make_overdue_reservation()
+        self.assertEqual(listing.display_status, "Not collected")
+        self.client.force_login(self.donor)
+        donor_resp = self.client.get(reverse("accounts:donor_area"))
+        self.assertContains(donor_resp, "Not collected")
+        self.client.force_login(self.charity)
+        charity_resp = self.client.get(reverse("accounts:charity_area"))
+        self.assertContains(charity_resp, "Not collected")
+
+    def test_ac5_only_admins_can_open_unresolved_collections(self):
+        self.client.force_login(self.donor)
+        self.assertEqual(self.client.get(self.url).status_code, 403)
+        self.client.force_login(self.charity)
+        self.assertEqual(self.client.get(self.url).status_code, 403)
+        self.client.logout()
+        anon_resp = self.client.get(self.url)
+        self.assertEqual(anon_resp.status_code, 302)
+        self.assertIn(reverse("accounts:login"), anon_resp.url)
