@@ -123,3 +123,16 @@ def withdraw_listing(request, pk):
     listing.withdraw()
     messages.success(request, f"Listing withdrawn: {listing}")
     return redirect("accounts:donor_area")
+
+
+@role_required(User.Role.ADMIN)
+def unresolved_collections(request):
+    """US-12: admin view of overdue, unconfirmed reservations."""
+    listings = Listing.objects.unresolved().select_related(
+        "donor", "reserved_by"
+    )
+    return render(
+        request,
+        "listings/unresolved_list.html",
+        {"listings": listings},
+    )

@@ -14,4 +14,5 @@ urlpatterns = [
     path("<int:pk>/confirm/", views.confirm_collection, name="confirm"),
     path("<int:pk>/edit/", views.edit_listing, name="edit"),
     path("<int:pk>/withdraw/", views.withdraw_listing, name="withdraw"),
+    path("unresolved/", views.unresolved_collections, name="unresolved"),
 ]

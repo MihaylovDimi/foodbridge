@@ -20,6 +20,13 @@ class ListingQuerySet(models.QuerySet):
             collection_deadline__gt=timezone.now(),
         )
 
+    def unresolved(self):
+        """US-12: reserved listings whose collection deadline has passed."""
+        return self.filter(
+            status=Listing.Status.RESERVED,
+            collection_deadline__lte=timezone.now(),
+        )
+
 
 class Listing(models.Model):
     """Surplus food that a donor offers for collection."""
@@ -85,10 +92,12 @@ class Listing(models.Model):
 
     @property
     def display_status(self):
-        """US-09: the status shown; an old Available listing is Expired."""
+        """US-09 and US-12: show Expired or Not collected after deadline."""
         expired = self.collection_deadline <= timezone.now()
         if self.status == self.Status.AVAILABLE and expired:
             return "Expired"
+        if self.status == self.Status.RESERVED and expired:
+            return "Not collected"
         return self.get_status_display()
 
     def reserve(self, charity):

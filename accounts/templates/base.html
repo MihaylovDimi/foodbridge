@@ -25,6 +25,9 @@
     <strong>FoodBridge</strong>
     <nav>
       {% if user.is_authenticated %}
+        {% if user.role == "ADMIN" %}
+          <a href="{% url 'listings:unresolved' %}">Unresolved collections</a>
+        {% endif %}
         {{ user.organisation_name|default:user.username }}
         <form method="post" action="{% url 'accounts:logout' %}" style="display:inline">
           {% csrf_token %}
