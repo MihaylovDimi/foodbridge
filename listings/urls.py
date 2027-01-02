@@ -15,4 +15,5 @@ urlpatterns = [
     path("<int:pk>/edit/", views.edit_listing, name="edit"),
     path("<int:pk>/withdraw/", views.withdraw_listing, name="withdraw"),
     path("unresolved/", views.unresolved_collections, name="unresolved"),
+    path("dashboard/", views.staff_dashboard, name="dashboard"),
 ]

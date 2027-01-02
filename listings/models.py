@@ -27,6 +27,17 @@ class ListingQuerySet(models.QuerySet):
             collection_deadline__lte=timezone.now(),
         )
 
+    def active(self):
+        """US-11: available (not expired) and reserved listings."""
+        available = models.Q(
+            status=Listing.Status.AVAILABLE,
+            collection_deadline__gt=timezone.now(),
+        )
+        reserved = models.Q(status=Listing.Status.RESERVED)
+        return self.filter(available | reserved).order_by(
+            "collection_deadline"
+        )
+
 
 class Listing(models.Model):
     """Surplus food that a donor offers for collection."""

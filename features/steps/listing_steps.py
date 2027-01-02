@@ -325,7 +325,18 @@ def step_available_listing_in_hours(context, postcode, hours):
 
 @given('a reservation exists at "{postcode}" in {hours:d} hours')
 def step_reservation_in_hours(context, postcode, hours):
-    create_reservation(postcode, hours=hours)
+    Listing = listing_model()
+    donor, charity = demo_users()
+    listing = Listing.objects.create(
+        donor=donor,
+        category="BAKERY",
+        quantity=10,
+        unit="ITEMS",
+        postcode=postcode,
+        address="1 Test Street, Cambridge",
+        collection_deadline=timezone.now() + timedelta(hours=hours),
+    )
+    listing.reserve(charity)
 
 
 @given('an expired listing exists at "{postcode}"')

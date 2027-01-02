@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Staff dashboard | FoodBridge{% endblock %}
+{% block content %}
+  <h1>Staff dashboard</h1>
+  <p><strong>Available: {{ available_count }}</strong> | <strong>Reserved: {{ reserved_count }}</strong></p>
+
+  <h2>Scheduled collections</h2>
+  {% if scheduled_collections %}
+    <table>
+      <tr>
+        <th>Food</th>
+        <th>Postcode</th>
+        <th>Donor</th>
+        <th>Charity</th>
+        <th>Collection deadline</th>
+      </tr>
+      {% for listing in scheduled_collections %}
+        <tr class="listing">
+          <td>{{ listing.get_category_display }}: {{ listing.quantity|floatformat:"-2" }} {{ listing.get_unit_display }}</td>
+          <td>{{ listing.postcode }}</td>
+          <td>{{ listing.donor.organisation_name|default:listing.donor.username }}</td>
+          <td>{{ listing.reserved_by.organisation_name|default:listing.reserved_by.username }}</td>
+          <td>{{ listing.collection_deadline|date:"j M Y, H:i" }}</td>
+        </tr>
+      {% endfor %}
+    </table>
+  {% else %}
+    <p>No scheduled collections.</p>
+  {% endif %}
+
+  <h2>All active listings</h2>
+  {% if listings %}
+    <table>
+      <tr>
+        <th>Food</th>
+        <th>Postcode</th>
+        <th>Donor</th>
+        <th>Status</th>
+        <th>Charity</th>
+        <th>Collection deadline</th>
+      </tr>
+      {% for listing in listings %}
+        <tr class="listing">
+          <td>{{ listing.get_category_display }}: {{ listing.quantity|floatformat:"-2" }} {{ listing.get_unit_display }}</td>
+          <td>{{ listing.postcode }}</td>
+          <td>{{ listing.donor.organisation_name|default:listing.donor.username }}</td>
+          <td>{{ listing.display_status }}</td>
+          <td>{% if listing.reserved_by %}{{ listing.reserved_by.organisation_name|default:listing.reserved_by.username }}{% else %}-{% endif %}</td>
+          <td>{{ listing.collection_deadline|date:"j M Y, H:i" }}</td>
+        </tr>
+      {% endfor %}
+    </table>
+  {% else %}
+    <p>There are no active listings.</p>
+  {% endif %}
+{% endblock %}

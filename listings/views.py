@@ -136,3 +136,27 @@ def unresolved_collections(request):
         "listings/unresolved_list.html",
         {"listings": listings},
     )
+
+
+@role_required(User.Role.ADMIN)
+def staff_dashboard(request):
+    """US-11: admin dashboard of active listings and scheduled collections."""
+    listings = list(
+        Listing.objects.active().select_related("donor", "reserved_by")
+    )
+    scheduled = [
+        item for item in listings if item.status == Listing.Status.RESERVED
+    ]
+    available_count = sum(
+        1 for item in listings if item.status == Listing.Status.AVAILABLE
+    )
+    return render(
+        request,
+        "listings/dashboard.html",
+        {
+            "listings": listings,
+            "scheduled_collections": scheduled,
+            "available_count": available_count,
+            "reserved_count": len(scheduled),
+        },
+    )
