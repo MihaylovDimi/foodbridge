@@ -306,3 +306,52 @@ def step_my_overdue_reservation(context, postcode):
 @when("I open the unresolved collections page")
 def step_open_unresolved(context):
     context.response = context.client.get(reverse("listings:unresolved"))
+
+
+@given('an available listing exists at "{postcode}" in {hours:d} hours')
+def step_available_listing_in_hours(context, postcode, hours):
+    Listing = listing_model()
+    donor, _ = demo_users()
+    Listing.objects.create(
+        donor=donor,
+        category="BAKERY",
+        quantity=10,
+        unit="ITEMS",
+        postcode=postcode,
+        address="1 Test Street, Cambridge",
+        collection_deadline=timezone.now() + timedelta(hours=hours),
+    )
+
+
+@given('a reservation exists at "{postcode}" in {hours:d} hours')
+def step_reservation_in_hours(context, postcode, hours):
+    create_reservation(postcode, hours=hours)
+
+
+@given('an expired listing exists at "{postcode}"')
+def step_expired_listing(context, postcode):
+    Listing = listing_model()
+    donor, _ = demo_users()
+    Listing.objects.create(
+        donor=donor,
+        category="BAKERY",
+        quantity=10,
+        unit="ITEMS",
+        postcode=postcode,
+        address="1 Test Street, Cambridge",
+        collection_deadline=timezone.now() - timedelta(hours=2),
+    )
+
+
+@when("I open the staff dashboard")
+def step_open_dashboard(context):
+    context.response = context.client.get(reverse("listings:dashboard"))
+
+
+@then('"{first}" appears before "{second}"')
+def step_appears_before(context, first, second):
+    body = context.response.content.decode()
+    assert first in body and second in body, "Expected items not shown"
+    assert body.index(first) < body.index(second), (
+        f"{first} did not appear before {second}"
+    )

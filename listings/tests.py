@@ -590,3 +590,92 @@ class UnresolvedCollectionsTests(TestCase):
         anon_resp = self.client.get(self.url)
         self.assertEqual(anon_resp.status_code, 302)
         self.assertIn(reverse("accounts:login"), anon_resp.url)
+
+
+class StaffDashboardTests(TestCase):
+    """US-11: admin dashboard of active listings and scheduled collections."""
+
+    def setUp(self):
+        self.url = reverse("listings:dashboard")
+        self.admin = User.objects.create_user(
+            username="staffadmin",
+            email="admin@foodbridge.test",
+            password="x-Strong-pass-1",
+            role=User.Role.ADMIN,
+        )
+        self.donor = User.objects.create_user(
+            username="greengrocer",
+            email="shop@greengrocer.test",
+            password="x-Strong-pass-1",
+            role=User.Role.DONOR,
+            organisation_name="Mill Road Greengrocer",
+        )
+        self.charity = User.objects.create_user(
+            username="foodbank",
+            email="team@foodbank.test",
+            password="x-Strong-pass-1",
+            role=User.Role.CHARITY,
+            organisation_name="Cambridge Food Bank",
+        )
+        self.client.force_login(self.admin)
+
+    def test_ac1_shows_active_available_and_reserved_listings_only(self):
+        available = make_listing(self.donor, postcode="CB1 2AB", hours=5)
+        reserved = make_listing(self.donor, postcode="CB2 1AA", hours=3)
+        reserved.reserve(self.charity)
+        make_listing(self.donor, postcode="CB3 1BB", hours=-2)  # expired
+        collected = make_listing(self.donor, postcode="CB4 1CC", hours=4)
+        collected.reserve(self.charity)
+        collected.confirm_collected()
+        withdrawn = make_listing(self.donor, postcode="CB5 1DD", hours=4)
+        withdrawn.withdraw()
+
+        response = self.client.get(self.url)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            list(response.context["listings"]), [reserved, available]
+        )
+        self.assertContains(response, "Mill Road Greengrocer")
+        self.assertContains(response, "Available")
+        self.assertContains(response, "Reserved")
+        self.assertNotContains(response, "CB3 1BB")
+        self.assertNotContains(response, "CB4 1CC")
+        self.assertNotContains(response, "CB5 1DD")
+
+    def test_ac2_reserved_listings_show_charity_ordered_by_deadline(self):
+        later = make_listing(self.donor, postcode="CB2 1AA", hours=8)
+        later.reserve(self.charity)
+        earlier = make_listing(self.donor, postcode="CB1 2AB", hours=2)
+        earlier.reserve(self.charity)
+
+        response = self.client.get(self.url)
+        self.assertEqual(
+            list(response.context["scheduled_collections"]),
+            [earlier, later],
+        )
+        self.assertContains(response, "Cambridge Food Bank")
+        body = response.content.decode()
+        self.assertLess(body.index("CB1 2AB"), body.index("CB2 1AA"))
+
+    def test_ac3_shows_counts_of_available_and_reserved_listings(self):
+        make_listing(self.donor, postcode="CB1 2AB", hours=4)
+        make_listing(self.donor, postcode="CB2 1AA", hours=6)
+        reserved = make_listing(self.donor, postcode="CB3 1BB", hours=3)
+        reserved.reserve(self.charity)
+        make_listing(self.donor, postcode="CB4 1CC", hours=-2)  # expired
+
+        response = self.client.get(self.url)
+        self.assertEqual(response.context["available_count"], 2)
+        self.assertEqual(response.context["reserved_count"], 1)
+        self.assertContains(response, "Available: 2")
+        self.assertContains(response, "Reserved: 1")
+
+    def test_ac4_only_admins_can_open_dashboard(self):
+        self.client.force_login(self.donor)
+        self.assertEqual(self.client.get(self.url).status_code, 403)
+        self.client.force_login(self.charity)
+        self.assertEqual(self.client.get(self.url).status_code, 403)
+        self.client.logout()
+        anon_resp = self.client.get(self.url)
+        self.assertEqual(anon_resp.status_code, 302)
+        self.assertIn(reverse("accounts:login"), anon_resp.url)
