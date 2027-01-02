@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Donation report | FoodBridge{% endblock %}
+{% block content %}
+  <h1>Donation report</h1>
+
+  <h2>Listing totals</h2>
+  <ul>
+    <li>Listings created: {{ created_count }}</li>
+    <li>Collected: {{ collected_count }}</li>
+    <li>Withdrawn: {{ withdrawn_count }}</li>
+    <li>Not collected: {{ not_collected_count }}</li>
+  </ul>
+
+  <h2>Collected food by unit</h2>
+  <ul>
+    {% for label, total in collected_by_unit %}
+      <li>{{ label }}: {{ total|floatformat:"-2" }}</li>
+    {% endfor %}
+  </ul>
+{% endblock %}

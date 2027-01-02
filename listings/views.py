@@ -160,3 +160,28 @@ def staff_dashboard(request):
             "reserved_count": len(scheduled),
         },
     )
+
+
+@role_required(User.Role.ADMIN)
+def donation_report(request):
+    """US-13: admin donation report with listing and collected totals."""
+    created_count = Listing.objects.count()
+    collected_count = Listing.objects.filter(
+        status=Listing.Status.COLLECTED
+    ).count()
+    withdrawn_count = Listing.objects.filter(
+        status=Listing.Status.WITHDRAWN
+    ).count()
+    not_collected_count = Listing.objects.unresolved().count()
+    collected_by_unit = Listing.objects.collected_totals_by_unit()
+    return render(
+        request,
+        "listings/report.html",
+        {
+            "created_count": created_count,
+            "collected_count": collected_count,
+            "withdrawn_count": withdrawn_count,
+            "not_collected_count": not_collected_count,
+            "collected_by_unit": collected_by_unit,
+        },
+    )

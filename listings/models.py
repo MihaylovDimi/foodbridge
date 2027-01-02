@@ -38,6 +38,20 @@ class ListingQuerySet(models.QuerySet):
             "collection_deadline"
         )
 
+    def collected_totals_by_unit(self):
+        """US-13: total collected food quantity grouped by unit."""
+        rows = (
+            self.filter(status=Listing.Status.COLLECTED)
+            .values("unit")
+            .annotate(total=models.Sum("quantity"))
+        )
+        totals = {row["unit"]: row["total"] or 0 for row in rows}
+        return [
+            ("kg", totals.get(Listing.Unit.KG, 0)),
+            ("items", totals.get(Listing.Unit.ITEMS, 0)),
+            ("portions", totals.get(Listing.Unit.PORTIONS, 0)),
+        ]
+
 
 class Listing(models.Model):
     """Surplus food that a donor offers for collection."""

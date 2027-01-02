@@ -28,6 +28,7 @@
         {% if user.role == "ADMIN" %}
           <a href="{% url 'listings:dashboard' %}">Staff dashboard</a>
           <a href="{% url 'listings:unresolved' %}">Unresolved collections</a>
+          <a href="{% url 'listings:report' %}">Donation report</a>
         {% endif %}
         {{ user.organisation_name|default:user.username }}
         <form method="post" action="{% url 'accounts:logout' %}" style="display:inline">
