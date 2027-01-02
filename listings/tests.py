@@ -679,3 +679,101 @@ class StaffDashboardTests(TestCase):
         anon_resp = self.client.get(self.url)
         self.assertEqual(anon_resp.status_code, 302)
         self.assertIn(reverse("accounts:login"), anon_resp.url)
+
+
+class DonationReportTests(TestCase):
+    """US-13: admin donation report totals and collected food per unit."""
+
+    def setUp(self):
+        self.url = reverse("listings:report")
+        self.admin = User.objects.create_user(
+            username="reportadmin",
+            email="admin@foodbridge.test",
+            password="x-Strong-pass-1",
+            role=User.Role.ADMIN,
+        )
+        self.donor = User.objects.create_user(
+            username="reportdonor",
+            email="donor@foodbridge.test",
+            password="x-Strong-pass-1",
+            role=User.Role.DONOR,
+            organisation_name="Mill Road Greengrocer",
+        )
+        self.charity = User.objects.create_user(
+            username="reportcharity",
+            email="charity@foodbridge.test",
+            password="x-Strong-pass-1",
+            role=User.Role.CHARITY,
+            organisation_name="Cambridge Food Bank",
+        )
+        self.client.force_login(self.admin)
+
+    def _make_with_unit(self, postcode, quantity, unit, hours=4):
+        listing = make_listing(self.donor, postcode=postcode, hours=hours)
+        listing.quantity = quantity
+        listing.unit = unit
+        listing.save()
+        return listing
+
+    def test_ac1_shows_listing_totals(self):
+        make_listing(self.donor, postcode="CB1 2AB", hours=5)  # available
+        active_res = make_listing(self.donor, postcode="CB2 1AA", hours=3)
+        active_res.reserve(self.charity)
+        collected = make_listing(self.donor, postcode="CB3 1BB", hours=4)
+        collected.reserve(self.charity)
+        collected.confirm_collected()
+        withdrawn = make_listing(self.donor, postcode="CB4 1CC", hours=4)
+        withdrawn.withdraw()
+        not_collected = make_listing(self.donor, postcode="CB5 1DD", hours=4)
+        not_collected.reserve(self.charity)
+        Listing.objects.filter(pk=not_collected.pk).update(
+            collection_deadline=(
+                not_collected.collection_deadline - timedelta(hours=8)
+            )
+        )
+
+        response = self.client.get(self.url)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context["created_count"], 5)
+        self.assertEqual(response.context["collected_count"], 1)
+        self.assertEqual(response.context["withdrawn_count"], 1)
+        self.assertEqual(response.context["not_collected_count"], 1)
+        self.assertContains(response, "Listings created: 5")
+        self.assertContains(response, "Collected: 1")
+        self.assertContains(response, "Withdrawn: 1")
+        self.assertContains(response, "Not collected: 1")
+
+    def test_ac2_collected_food_totalled_per_unit(self):
+        kg1 = self._make_with_unit("CB1 2AB", 5, Listing.Unit.KG)
+        kg1.reserve(self.charity)
+        kg1.confirm_collected()
+        kg2 = self._make_with_unit("CB1 2AC", 3, Listing.Unit.KG)
+        kg2.reserve(self.charity)
+        kg2.confirm_collected()
+        items = self._make_with_unit("CB2 1AA", 10, Listing.Unit.ITEMS)
+        items.reserve(self.charity)
+        items.confirm_collected()
+        portions = self._make_with_unit("CB3 1BB", 4, Listing.Unit.PORTIONS)
+        portions.reserve(self.charity)
+        portions.confirm_collected()
+
+        # Non-collected listings must not be included in collected totals.
+        self._make_with_unit("CB4 1CC", 9, Listing.Unit.KG)
+        withdrawn = self._make_with_unit("CB5 1DD", 7, Listing.Unit.ITEMS)
+        withdrawn.withdraw()
+
+        response = self.client.get(self.url)
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "kg: 8")
+        self.assertContains(response, "items: 10")
+        self.assertContains(response, "portions: 4")
+
+    def test_ac3_only_admins_can_open_report(self):
+        self.client.force_login(self.donor)
+        self.assertEqual(self.client.get(self.url).status_code, 403)
+        self.client.force_login(self.charity)
+        self.assertEqual(self.client.get(self.url).status_code, 403)
+        self.client.logout()
+        anon_resp = self.client.get(self.url)
+        self.assertEqual(anon_resp.status_code, 302)
+        self.assertIn(reverse("accounts:login"), anon_resp.url)

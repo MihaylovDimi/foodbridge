@@ -366,3 +366,63 @@ def step_appears_before(context, first, second):
     assert body.index(first) < body.index(second), (
         f"{first} did not appear before {second}"
     )
+
+
+@given('a collected listing of {quantity:d} "{unit}" exists at "{postcode}"')
+def step_collected_listing_with_unit(context, quantity, unit, postcode):
+    Listing = listing_model()
+    donor, charity = demo_users()
+    listing = Listing.objects.create(
+        donor=donor,
+        category="BAKERY",
+        quantity=quantity,
+        unit=unit,
+        postcode=postcode,
+        address="1 Test Street, Cambridge",
+        collection_deadline=timezone.now() + timedelta(hours=4),
+    )
+    listing.reserve(charity)
+    listing.confirm_collected()
+
+
+@given('a withdrawn listing of {quantity:d} "{unit}" exists at "{postcode}"')
+def step_withdrawn_listing_with_unit(context, quantity, unit, postcode):
+    Listing = listing_model()
+    donor, _ = demo_users()
+    listing = Listing.objects.create(
+        donor=donor,
+        category="BAKERY",
+        quantity=quantity,
+        unit=unit,
+        postcode=postcode,
+        address="1 Test Street, Cambridge",
+        collection_deadline=timezone.now() + timedelta(hours=4),
+    )
+    listing.withdraw()
+
+
+@given(
+    'an uncollected reservation of {quantity:d} "{unit}" '
+    'exists at "{postcode}"'
+)
+def step_uncollected_reservation_with_unit(context, quantity, unit, postcode):
+    Listing = listing_model()
+    donor, charity = demo_users()
+    listing = Listing.objects.create(
+        donor=donor,
+        category="BAKERY",
+        quantity=quantity,
+        unit=unit,
+        postcode=postcode,
+        address="1 Test Street, Cambridge",
+        collection_deadline=timezone.now() + timedelta(hours=4),
+    )
+    listing.reserve(charity)
+    Listing.objects.filter(pk=listing.pk).update(
+        collection_deadline=timezone.now() - timedelta(hours=2)
+    )
+
+
+@when("I open the donation report")
+def step_open_report(context):
+    context.response = context.client.get(reverse("listings:report"))
